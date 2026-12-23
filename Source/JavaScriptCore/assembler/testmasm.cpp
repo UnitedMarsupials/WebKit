@@ -9182,6 +9182,15 @@ static void testMove64ToDoubleRepeated32BitPatternBug()
     testPattern(0xfffffffefffffffeULL); // Repeated -2 (as uint32)
 }
 
+// The two 64-bit halves a function returns in returnValueGPR and
+// returnValueGPR2.  Not std::pair, which an ABI may return in memory: libc++
+// with _LIBCPP_DEPRECATED_ABI_DISABLE_PAIR_TRIVIAL_COPY_CTOR, as on FreeBSD,
+// gives it a non-trivial copy constructor.
+struct UInt64Pair {
+    uint64_t low;
+    uint64_t high;
+};
+
 static void testMove128ToVectorMovi()
 {
     auto testPattern = [&](v128_t pattern) {
@@ -9205,7 +9214,7 @@ static void testMove128ToVectorMovi()
         });
 
         // Execute and verify
-        auto [low64, high64] = invoke<std::pair<uint64_t, uint64_t>>(compilation);
+        auto [low64, high64] = invoke<UInt64Pair>(compilation);
         CHECK_EQ(low64, pattern.u64x2[0]);
         CHECK_EQ(high64, pattern.u64x2[1]);
     };
@@ -9710,7 +9719,7 @@ static void testMove128ToVectorComprehensive()
             jit.ret();
         });
 
-        auto [low64, high64] = invoke<std::pair<uint64_t, uint64_t>>(compilation);
+        auto [low64, high64] = invoke<UInt64Pair>(compilation);
         CHECK_EQ(low64, pattern.u64x2[0]);
         CHECK_EQ(high64, pattern.u64x2[1]);
     };
@@ -10009,7 +10018,7 @@ static void testVectorDupElement()
         for (unsigned i = 0; i < 16; ++i)
             expected.u8x16[i] = input.u8x16[lane * elementSize + i % elementSize];
 
-        auto [low64, high64] = invoke<std::pair<uint64_t, uint64_t>>(compilation);
+        auto [low64, high64] = invoke<UInt64Pair>(compilation);
         CHECK_EQ(low64, expected.u64x2[0]);
         CHECK_EQ(high64, expected.u64x2[1]);
     };
