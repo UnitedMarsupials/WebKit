@@ -142,8 +142,17 @@ void* tryLargeZeroedMemalignVirtual(size_t requiredAlignment, size_t requestedSi
     void* result;
     if (auto* systemHeap = SystemHeap::tryGetIfShouldSupplantBmalloc())
         result = systemHeap->memalignLarge(alignment, size);
-    else
+    else {
+#if BUSE(MIMALLOC)
+        // mimalloc knows which of its pages hold zeros, and clears only the others. Mapping new
+        // pages over part of its arena would go behind its back, and needs address space of its
+        // own on systems that count the old mapping against the limit until it is replaced.
+        BUNUSED(mode);
+        return MimallocDomains::tryZeroedMemalign(mimallocHeap(kind), alignment, size);
+#else
         result = tryMemalign(alignment, size, mode, kind);
+#endif
+    }
 
     if (result)
         vmZeroAndPurge(result, size);
