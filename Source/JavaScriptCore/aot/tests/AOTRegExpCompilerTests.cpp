@@ -296,6 +296,11 @@ static unsigned lengthOfPrefixesSearchedFor(ASCIILiteral patternString, OptionSe
 
 static void testTwoPrefixesAreSearchedTogether()
 {
+    // The search shuffles bytes with SSSE3, which the image may use only where the build targets it.
+    if constexpr (!CPUFeatureSet::buildTarget().contains(CPUFeature::SupplementalSSE3)) {
+        AOT_TEST_CHECK(!lengthOfPrefixesSearchedFor("abcdefgh|hgfedcba"_s));
+        return;
+    }
     OptionSet<Yarr::Flags> ignoreCase { Yarr::Flags::IgnoreCase };
     AOT_TEST_CHECK(lengthOfPrefixesSearchedFor("abcdefgh|hgfedcba"_s) == 8);
     AOT_TEST_CHECK(lengthOfPrefixesSearchedFor("[acg]bcdefgh|hgfed[c-e]ba"_s, ignoreCase) == 8);
