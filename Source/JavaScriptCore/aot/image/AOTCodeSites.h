@@ -34,7 +34,7 @@ struct PrologueCheck {
     friend constexpr bool operator==(const PrologueCheck&, const PrologueCheck&) = default;
 };
 
-#if CPU(X86_64) && (OS(LINUX) || OS(DARWIN) || OS(WINDOWS))
+#if CPU(X86_64) && (OS(LINUX) || OS(DARWIN) || OS(WINDOWS) || OS(FREEBSD))
 #define AOT_LOOP_POLLS_FAULT 1
 static constexpr size_t sizeOfLoopPoll = 7;
 #elif CPU(ARM64) && (OS(LINUX) || OS(DARWIN) || OS(WINDOWS)) && !defined(BUN_HARDENED)
