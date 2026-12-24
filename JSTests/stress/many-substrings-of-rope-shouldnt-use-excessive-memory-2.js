@@ -1,6 +1,9 @@
 //@ skip if $hostOS == "linux"
 //@ runDefault
 
+// Where the footprint is the resident set, it includes the shell's own code: count only what the test adds.
+let footprintAtStart = MemoryFootprint().peak;
+
 let total_slice_call_count = 0;
 
 globalThis.string_list = []
@@ -388,7 +391,7 @@ function test(round_){
     }
 }
 
-let footprint = MemoryFootprint()
-if (footprint.peak > 125000000)
-    throw new Error("substring's used to use ~70000000 bytes but are now using " + footprint.peak);
+let growth = MemoryFootprint().peak - footprintAtStart;
+if (growth > 125000000)
+    throw new Error("substring's used to use ~70000000 bytes but are now using " + growth);
 
