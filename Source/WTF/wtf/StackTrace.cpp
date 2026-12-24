@@ -129,13 +129,19 @@ std::unique_ptr<StackTrace> StackTrace::captureStackTrace(size_t maxFrames, size
     // Skip 2 additional frames i.e. StackTrace::captureStackTrace and WTFGetBacktrace.
     framesToSkip += 2;
     size_t capacity = maxFrames + framesToSkip;
+#if OS(FREEBSD) || OS(NETBSD)
+    // libexecinfo's backtrace() drops the last frame it found, taking it for
+    // the one below _start, even when it stopped for want of room: ask for one
+    // more than wanted.
+    ++capacity;
+#endif
     void** storage = static_cast<void**>(WTF_MALLOC_FOR_CLASS(StackTrace, capacity * sizeof(void*)));
     size_t size = 0;
     size_t initialFrame = 0;
     int capturedFrames = static_cast<int>(capacity);
     WTFGetBacktrace(storage, &capturedFrames);
     if (static_cast<size_t>(capturedFrames) > framesToSkip) {
-        size = static_cast<size_t>(capturedFrames) - framesToSkip;
+        size = std::min(static_cast<size_t>(capturedFrames) - framesToSkip, maxFrames);
         initialFrame = framesToSkip - 2; 
     }
     return std::unique_ptr<StackTrace> { new (NotNull, storage) StackTrace(size, initialFrame) };
@@ -172,7 +178,7 @@ auto StackTraceSymbolResolver::demangle(void* pc) -> std::optional<DemangleEntry
 #if HAVE(BACKTRACE_SYMBOLS)
 void StackTraceSymbolResolver::freeSymbols(char** symbols)
 {
-#if USE(BUN_JSC_ADDITIONS) && OS(LINUX)
+#if USE(BUN_JSC_ADDITIONS) && (OS(LINUX) || OS(FREEBSD))
     // backtrace_symbols() is code of the C library and allocates with the malloc that the library is bound to. An executable
     // that defines malloc and free and does not export them (bun does so with mimalloc's, and with AddressSanitizer's) has
     // a pair of its own. This finds free as the library finds it.
