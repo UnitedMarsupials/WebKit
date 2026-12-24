@@ -838,7 +838,7 @@ if (ATOMICS_REQUIRE_LIBATOMIC)
 endif ()
 
 # backtrace() and backtrace_symbols()
-if (CMAKE_SYSTEM_NAME MATCHES "FreeBSD")
+if (CMAKE_SYSTEM_NAME MATCHES "BSD|DragonFly")
     list(APPEND WTF_LIBRARIES execinfo)
 endif ()
 

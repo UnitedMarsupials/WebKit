@@ -129,7 +129,7 @@ std::unique_ptr<StackTrace> StackTrace::captureStackTrace(size_t maxFrames, size
     // Skip 2 additional frames i.e. StackTrace::captureStackTrace and WTFGetBacktrace.
     framesToSkip += 2;
     size_t capacity = maxFrames + framesToSkip;
-#if OS(FREEBSD) || OS(NETBSD)
+#if OS(FREEBSD) || OS(NETBSD) || OS(OPENBSD)
     // libexecinfo's backtrace() drops the last frame it found, taking it for
     // the one below _start, even when it stopped for want of room: ask for one
     // more than wanted.
