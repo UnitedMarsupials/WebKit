@@ -40,9 +40,45 @@
 #include <wtf/NeverDestroyed.h>
 #endif
 
+#if OS(FREEBSD) || OS(NETBSD) || OS(OPENBSD)
+#include <unwind.h>
+
+namespace {
+
+struct BacktraceContext {
+    void** stack;
+    int capacity;
+    int size { 0 };
+    bool isFull { false };
+};
+
+_Unwind_Reason_Code recordFrame(struct _Unwind_Context* frame, void* argument)
+{
+    auto& context = *static_cast<BacktraceContext*>(argument);
+    if (context.size >= context.capacity) {
+        context.isFull = true;
+        return _URC_END_OF_STACK;
+    }
+    WTF_ALLOW_UNSAFE_BUFFER_USAGE_BEGIN
+    context.stack[context.size++] = reinterpret_cast<void*>(_Unwind_GetIP(frame));
+    WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
+    return _URC_NO_REASON;
+}
+
+} // anonymous namespace
+#endif
+
 void WTFGetBacktrace(void** stack, int* size)
 {
-#if HAVE(BACKTRACE)
+#if OS(FREEBSD) || OS(NETBSD) || OS(OPENBSD)
+    // This is what libexecinfo's backtrace() does. But that drops the last frame, which is the one below _start, even
+    // where it stopped for want of room, and so comes back one frame short.
+    BacktraceContext context { stack, *size };
+    _Unwind_Backtrace(recordFrame, &context);
+    if (context.size && !context.isFull)
+        --context.size;
+    *size = context.size;
+#elif HAVE(BACKTRACE)
     *size = backtrace(stack, *size);
 #elif OS(WINDOWS)
     *size = RtlCaptureStackBackTrace(0, *size, stack, nullptr);
@@ -129,19 +165,13 @@ std::unique_ptr<StackTrace> StackTrace::captureStackTrace(size_t maxFrames, size
     // Skip 2 additional frames i.e. StackTrace::captureStackTrace and WTFGetBacktrace.
     framesToSkip += 2;
     size_t capacity = maxFrames + framesToSkip;
-#if OS(FREEBSD) || OS(NETBSD) || OS(OPENBSD)
-    // libexecinfo's backtrace() drops the last frame it found, taking it for
-    // the one below _start, even when it stopped for want of room: ask for one
-    // more than wanted.
-    ++capacity;
-#endif
     void** storage = static_cast<void**>(fastMalloc(capacity * sizeof(void*)));
     size_t size = 0;
     size_t initialFrame = 0;
     int capturedFrames = static_cast<int>(capacity);
     WTFGetBacktrace(storage, &capturedFrames);
     if (static_cast<size_t>(capturedFrames) > framesToSkip) {
-        size = std::min(static_cast<size_t>(capturedFrames) - framesToSkip, maxFrames);
+        size = static_cast<size_t>(capturedFrames) - framesToSkip;
         initialFrame = framesToSkip - 2; 
     }
     return std::unique_ptr<StackTrace> { new (NotNull, storage) StackTrace(size, initialFrame) };
