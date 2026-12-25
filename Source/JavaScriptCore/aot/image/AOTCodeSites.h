@@ -37,7 +37,7 @@ struct PrologueCheck {
 #if CPU(X86_64) && (OS(LINUX) || OS(DARWIN) || OS(WINDOWS) || OS(FREEBSD))
 #define AOT_LOOP_POLLS_FAULT 1
 static constexpr size_t sizeOfLoopPoll = 7;
-#elif CPU(ARM64) && (OS(LINUX) || OS(DARWIN) || OS(WINDOWS)) && !defined(BUN_HARDENED)
+#elif CPU(ARM64) && (OS(LINUX) || OS(DARWIN) || OS(WINDOWS) || OS(FREEBSD)) && !defined(BUN_HARDENED)
 #define AOT_LOOP_POLLS_FAULT 1
 static constexpr size_t sizeOfLoopPoll = 4;
 #else
