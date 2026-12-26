@@ -364,6 +364,16 @@ if (NOT HAS_RUN_WEBKIT_COMMON)
     include(OptionsCommon)
     include(Options${PORT})
 
+    # What the programs built here link for mimalloc. The imported target is found here, at the top, so that every
+    # directory sees it.
+    if (USE_SYSTEM_MIMALLOC)
+        find_package(mimalloc 3.2 CONFIG REQUIRED)
+        get_target_property(MIMALLOC_HEADER_DIRECTORY mimalloc INTERFACE_INCLUDE_DIRECTORIES)
+        set(MIMALLOC_FOR_PROGRAMS mimalloc)
+    elseif (USE_MIMALLOC)
+        set(MIMALLOC_FOR_PROGRAMS $<TARGET_OBJECTS:mimalloc-obj>)
+    endif ()
+
     # This has to come after Options${PORT} to see any ENABLE_THREAD_SAFETY_WARNING.
     if (ENABLE_THREAD_SAFETY_WARNING)
         WEBKIT_PREPEND_GLOBAL_CXX_FLAGS(-Wthread-safety)
