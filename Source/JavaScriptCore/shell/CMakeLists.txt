@@ -45,7 +45,7 @@ if (USE_EXTERNAL_MIMALLOC)
     # the entry points the archives expect from the consumer's mimalloc that
     # the vendored one does not have (ExternalMimallocShims.cpp).
     list(APPEND jsc_SOURCES ExternalMimallocShims.cpp)
-    list(APPEND jsc_LIBRARIES $<TARGET_OBJECTS:mimalloc-obj>)
+    list(APPEND jsc_LIBRARIES ${MIMALLOC_FOR_PROGRAMS})
 endif ()
 
 # The ICU data the release lanes bundle is repacked with a zstd frame per item (icu/compress-data.ts), and the ICU they
@@ -135,7 +135,7 @@ if (USE_BUN_JSC_ADDITIONS)
         # under USE_EXTERNAL_MIMALLOC, so any executable that links the
         # framework must supply the vendored mimalloc objects itself.
         list(APPEND testFFI_SOURCES ExternalMimallocShims.cpp)
-        list(APPEND testFFI_LIBRARIES $<TARGET_OBJECTS:mimalloc-obj>)
+        list(APPEND testFFI_LIBRARIES ${MIMALLOC_FOR_PROGRAMS})
     endif ()
 
     WEBKIT_EXECUTABLE_DECLARE(testFFI)
@@ -169,7 +169,7 @@ if (USE_BUN_JSC_ADDITIONS)
     endif ()
     if (USE_EXTERNAL_MIMALLOC)
         list(APPEND testaot_SOURCES ExternalMimallocShims.cpp)
-        list(APPEND testaot_LIBRARIES $<TARGET_OBJECTS:mimalloc-obj>)
+        list(APPEND testaot_LIBRARIES ${MIMALLOC_FOR_PROGRAMS})
     endif ()
 
     WEBKIT_EXECUTABLE_DECLARE(testaot)
@@ -282,11 +282,11 @@ if (DEVELOPER_MODE OR ENABLE_BUN_TEST_PROGRAMS)
 
     if (USE_EXTERNAL_MIMALLOC)
         list(APPEND testmasm_SOURCES ExternalMimallocShims.cpp)
-        list(APPEND testmasm_LIBRARIES $<TARGET_OBJECTS:mimalloc-obj>)
+        list(APPEND testmasm_LIBRARIES ${MIMALLOC_FOR_PROGRAMS})
         list(APPEND testb3_SOURCES ExternalMimallocShims.cpp)
-        list(APPEND testb3_LIBRARIES $<TARGET_OBJECTS:mimalloc-obj>)
+        list(APPEND testb3_LIBRARIES ${MIMALLOC_FOR_PROGRAMS})
         list(APPEND testair_SOURCES ExternalMimallocShims.cpp)
-        list(APPEND testair_LIBRARIES $<TARGET_OBJECTS:mimalloc-obj>)
+        list(APPEND testair_LIBRARIES ${MIMALLOC_FOR_PROGRAMS})
     endif ()
 
     set(testdfg_SOURCES ../dfg/testdfg.cpp ${aotProgramSources})
@@ -350,7 +350,7 @@ if (DEVELOPER_MODE OR ENABLE_BUN_TEST_PROGRAMS)
     if (USE_EXTERNAL_MIMALLOC)
         foreach (_program testapi testRegExp testdfg testwasmdebugger)
             list(APPEND ${_program}_SOURCES ExternalMimallocShims.cpp)
-            list(APPEND ${_program}_LIBRARIES $<TARGET_OBJECTS:mimalloc-obj>)
+            list(APPEND ${_program}_LIBRARIES ${MIMALLOC_FOR_PROGRAMS})
         endforeach ()
     endif ()
 
