@@ -1,4 +1,7 @@
 //@ skip if $useCompressedHeap
+// Collecting every millisecond, 20 agents can keep a few processors so busy that
+// some agents never get to run.
+//@ requireOptions("--collectContinuouslyPeriodMS=20")
 var sab = new SharedArrayBuffer(3 * 4);
 var i32a = new Int32Array(sab);
 
