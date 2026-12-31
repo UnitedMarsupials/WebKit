@@ -96,6 +96,7 @@ class WeakPtrImplWithEventTargetData;
 
 struct InlineBoxAndOffset;
 struct PaintInfo;
+struct RenderElementFormControlValues;
 struct ScrollRectToVisibleOptions;
 struct SimpleRange;
 struct VisibleRectContext;
@@ -153,6 +154,7 @@ public:
         LineBreak,
         ListBox,
         ListItem,
+        ListMarkerImage,
         Media,
         MenuList,
         Meter,
@@ -449,6 +451,7 @@ public:
     virtual bool isImage() const { return false; }
     bool isRenderListBox() const { return type() == Type::ListBox; }
     bool isRenderListItem() const { return type() == Type::ListItem; }
+    bool isRenderListMarkerImage() const { return type() == Type::ListMarkerImage; }
     inline bool isListMarkerBox() const; // Defined in RenderObjectInlines.h
     // An outside list marker: the inline-block with the ::marker style holding what the marker shows. It is always the
     // direct child of its list item, never wrapped in an anonymous block, and takes no part in in-flow layout.
@@ -1350,6 +1353,7 @@ private:
         // From RenderElement
         std::unique_ptr<ReferencedSVGResources> referencedSVGResources;
         std::array<SingleThreadWeakPtr<RenderBox>, 3> pseudoElementRenderers;
+        std::unique_ptr<RenderElementFormControlValues> formControlValues;
 
         // From RenderBox
         RefPtr<ControlPart> controlPart;

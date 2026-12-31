@@ -328,6 +328,20 @@ inline void add(Hasher& hasher, const FontSelectionRequest& request)
     add(hasher, request.weight, request.width, request.slope, std::to_underlying(request.slopeAxis), request.penalizeObliqueFontSelection);
 }
 
+struct FontAxisValues {
+    FontSelectionValue weight;
+    FontSelectionValue width;
+    FontSelectionValue slope;
+    FontStyleAxis slopeAxis { FontStyleAxis::normal };
+
+    bool operator==(const FontAxisValues&) const = default;
+};
+
+inline void add(Hasher& hasher, const FontAxisValues& values)
+{
+    add(hasher, values.weight, values.width, values.slope, std::to_underlying(values.slopeAxis));
+}
+
 struct FontSelectionCapabilities {
     using Range = FontSelectionRange;
 
@@ -345,53 +359,6 @@ struct FontSelectionCapabilities {
     Range slope { normalItalicValue() };
     FontStyleAxis faceAxis { FontStyleAxis::normal };
 };
-
-struct FontSelectionSpecifiedCapabilities {
-    using Capabilities = FontSelectionCapabilities;
-    using Range = FontSelectionRange;
-    using OptionalRange = std::optional<Range>;
-
-    constexpr Capabilities computeFontSelectionCapabilities() const
-    {
-        return { computeWeight(), computeWidth(), computeSlope(), faceAxis };
-    }
-
-    friend constexpr bool operator==(const FontSelectionSpecifiedCapabilities&, const FontSelectionSpecifiedCapabilities&) = default;
-
-    FontSelectionSpecifiedCapabilities& operator=(const Capabilities& other)
-    {
-        weight = other.weight;
-        width = other.width;
-        slope = other.slope;
-        faceAxis = other.faceAxis;
-        return *this;
-    }
-
-    constexpr Range computeWeight() const
-    {
-        return weight.value_or(Range { normalWeightValue() });
-    }
-
-    constexpr Range computeWidth() const
-    {
-        return width.value_or(Range { normalWidthValue() });
-    }
-
-    constexpr Range computeSlope() const
-    {
-        return slope.value_or(Range { normalItalicValue() });
-    }
-
-    OptionalRange weight;
-    OptionalRange width;
-    OptionalRange slope;
-    FontStyleAxis faceAxis { FontStyleAxis::normal };
-};
-
-inline void add(Hasher& hasher, const FontSelectionSpecifiedCapabilities& capabilities)
-{
-    add(hasher, capabilities.weight, capabilities.width, capabilities.slope, std::to_underlying(capabilities.faceAxis));
-}
 
 class FontSelectionAlgorithm {
 public:

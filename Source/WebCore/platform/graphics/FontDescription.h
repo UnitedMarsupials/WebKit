@@ -64,21 +64,17 @@ public:
     FontSelectionValue width() const { return m_fontSelectionRequest.width; }
     FontSelectionValue weight() const { return m_fontSelectionRequest.weight; }
     const FontSelectionRequest& fontSelectionRequest() const LIFETIME_BOUND { return m_fontSelectionRequest; }
-    TextRenderingMode textRenderingMode() const { return static_cast<TextRenderingMode>(m_textRendering); }
-    UScriptCode script() const { return static_cast<UScriptCode>(m_script); }
+    FontAxisValues axisValues() const { return { weight(), width(), fontStyleSlope().value_or(normalItalicValue()), fontStyleAxis() }; }
     const AtomString& usedLocale() const LIFETIME_BOUND { return m_usedLocale; } // This is what you should be using for things like text shaping and font fallback
 
     FontOrientation orientation() const { return static_cast<FontOrientation>(m_orientation); }
-    NonCJKGlyphOrientation nonCJKGlyphOrientation() const { return static_cast<NonCJKGlyphOrientation>(m_nonCJKGlyphOrientation); }
     FontWidthVariant widthVariant() const { return static_cast<FontWidthVariant>(m_widthVariant); }
-    const FontFeatureSettings& featureSettings() const LIFETIME_BOUND { return m_featureSettings; }
+    const FontFeatureSettings& features() const LIFETIME_BOUND { return m_features; }
     const FontVariationSettings& variationSettings() const LIFETIME_BOUND { return m_variationSettings; }
     FontSynthesisLonghandValue fontSynthesisWeight() const { return static_cast<FontSynthesisLonghandValue>(m_fontSynthesisWeight); }
     FontSynthesisStyleLonghandValue fontSynthesisStyle() const { return static_cast<FontSynthesisStyleLonghandValue>(m_fontSynthesisStyle); }
-    FontSynthesisLonghandValue fontSynthesisSmallCaps() const { return static_cast<FontSynthesisLonghandValue>(m_fontSynthesisCaps); }
     bool hasAutoFontSynthesisWeight() const { return fontSynthesisWeight() == FontSynthesisLonghandValue::Auto; }
     bool hasAutoFontSynthesisStyle() const { return fontSynthesisStyle() == FontSynthesisStyleLonghandValue::Auto; }
-    bool hasAutoFontSynthesisSmallCaps() const { return fontSynthesisSmallCaps() == FontSynthesisLonghandValue::Auto; }
     bool allowsItalicOrObliqueFontSynthesisStyle() const
     {
         auto synthesisStyle = fontSynthesisStyle();
@@ -86,30 +82,9 @@ public:
             return false;
         return !(synthesisStyle == FontSynthesisStyleLonghandValue::ObliqueOnly && m_fontSelectionRequest.slopeAxis == FontStyleAxis::ital);
     }
-    FontVariantLigatures variantCommonLigatures() const { return static_cast<FontVariantLigatures>(m_variantCommonLigatures); }
-    FontVariantLigatures variantDiscretionaryLigatures() const { return static_cast<FontVariantLigatures>(m_variantDiscretionaryLigatures); }
-    FontVariantLigatures variantHistoricalLigatures() const { return static_cast<FontVariantLigatures>(m_variantHistoricalLigatures); }
-    FontVariantLigatures variantContextualAlternates() const { return static_cast<FontVariantLigatures>(m_variantContextualAlternates); }
-    FontVariantPosition variantPosition() const { return static_cast<FontVariantPosition>(m_variantPosition); }
-    FontVariantCaps variantCaps() const { return static_cast<FontVariantCaps>(m_variantCaps); }
-    FontVariantNumericFigure variantNumericFigure() const { return static_cast<FontVariantNumericFigure>(m_variantNumericFigure); }
-    FontVariantNumericSpacing variantNumericSpacing() const { return static_cast<FontVariantNumericSpacing>(m_variantNumericSpacing); }
-    FontVariantNumericFraction variantNumericFraction() const { return static_cast<FontVariantNumericFraction>(m_variantNumericFraction); }
-    FontVariantNumericOrdinal variantNumericOrdinal() const { return static_cast<FontVariantNumericOrdinal>(m_variantNumericOrdinal); }
-    FontVariantNumericSlashedZero variantNumericSlashedZero() const { return static_cast<FontVariantNumericSlashedZero>(m_variantNumericSlashedZero); }
-    const FontVariantAlternates& variantAlternates() const LIFETIME_BOUND { return m_variantAlternates; }
-    FontVariantEastAsianVariant variantEastAsianVariant() const { return static_cast<FontVariantEastAsianVariant>(m_variantEastAsianVariant); }
-    FontVariantEastAsianWidth variantEastAsianWidth() const { return static_cast<FontVariantEastAsianWidth>(m_variantEastAsianWidth); }
-    FontVariantEastAsianRuby variantEastAsianRuby() const { return static_cast<FontVariantEastAsianRuby>(m_variantEastAsianRuby); }
-    FontVariantEmoji variantEmoji() const { return static_cast<FontVariantEmoji>(m_variantEmoji); }
-    NODELETE FontVariantEastAsianValues variantEastAsian() const;
-    NODELETE FontVariantNumericValues variantNumeric() const;
-    NODELETE FontVariantLigaturesValues variantLigatures() const;
-    FontVariantSettings variantSettings() const;
-    FontOpticalSizing opticalSizing() const { return static_cast<FontOpticalSizing>(m_opticalSizing); }
+    ResolvedOpticalSizing resolvedOpticalSizing() const { return static_cast<ResolvedOpticalSizing>(m_resolvedOpticalSizing); }
     FontStyleAxis fontStyleAxis() const { return m_fontSelectionRequest.slopeAxis; }
     AllowUserInstalledFonts shouldAllowUserInstalledFonts() const { return static_cast<AllowUserInstalledFonts>(m_shouldAllowUserInstalledFonts); }
-    bool shouldDisableLigaturesForSpacing() const { return m_shouldDisableLigaturesForSpacing; }
     const FontPalette& fontPalette() const LIFETIME_BOUND { return m_fontPalette; }
     FontSizeAdjust fontSizeAdjust() const { return m_sizeAdjust; }
 
@@ -119,40 +94,15 @@ public:
     void setIsItalic(bool isItalic) { setFontStyleSlope(isItalic ? std::optional<FontSelectionValue> { italicValue() } : std::optional<FontSelectionValue> { }); }
     void setWeight(FontSelectionValue weight) { m_fontSelectionRequest.weight = weight; }
     void setWidth(FontSelectionValue width) { m_fontSelectionRequest.width = width; }
-    void setTextRenderingMode(TextRenderingMode rendering) { m_textRendering = std::to_underlying(rendering); }
     void setOrientation(FontOrientation orientation) { m_orientation = std::to_underlying(orientation); }
-    void setNonCJKGlyphOrientation(NonCJKGlyphOrientation orientation) { m_nonCJKGlyphOrientation = std::to_underlying(orientation); }
     void setWidthVariant(FontWidthVariant widthVariant) { m_widthVariant = std::to_underlying(widthVariant); } // Make sure new callers of this sync with FontPlatformData::isForTextCombine()!
-    void setScript(UScriptCode script) { m_script = script; }
     void setUsedLocale(const AtomString& locale) { m_usedLocale = locale; }
-    void setFeatureSettings(FontFeatureSettings&& settings) { m_featureSettings = WTF::move(settings); }
+    void setFeatures(FontFeatureSettings&& features) { m_features = WTF::move(features); }
     void setVariationSettings(FontVariationSettings&& settings) { m_variationSettings = WTF::move(settings); }
     void setFontSynthesisWeight(FontSynthesisLonghandValue value) { m_fontSynthesisWeight =  std::to_underlying(value); }
     void setFontSynthesisStyle(FontSynthesisStyleLonghandValue value) { m_fontSynthesisStyle = std::to_underlying(value); updatePenalizeObliqueFontSelection(); }
-    void setFontSynthesisSmallCaps(FontSynthesisLonghandValue value) { m_fontSynthesisCaps = std::to_underlying(value); }
-    void setVariantCommonLigatures(FontVariantLigatures variant) { m_variantCommonLigatures = std::to_underlying(variant); }
-    void setVariantDiscretionaryLigatures(FontVariantLigatures variant) { m_variantDiscretionaryLigatures = std::to_underlying(variant); }
-    void setVariantHistoricalLigatures(FontVariantLigatures variant) { m_variantHistoricalLigatures = std::to_underlying(variant); }
-    void setVariantContextualAlternates(FontVariantLigatures variant) { m_variantContextualAlternates = std::to_underlying(variant); }
-    void setVariantPosition(FontVariantPosition variant) { m_variantPosition = std::to_underlying(variant); }
-    void setVariantCaps(FontVariantCaps variant) { m_variantCaps = std::to_underlying(variant); }
-    void setVariantNumericFigure(FontVariantNumericFigure variant) { m_variantNumericFigure = std::to_underlying(variant); }
-    void setVariantNumericSpacing(FontVariantNumericSpacing variant) { m_variantNumericSpacing = std::to_underlying(variant); }
-    void setVariantNumericFraction(FontVariantNumericFraction variant) { m_variantNumericFraction = std::to_underlying(variant); }
-    void setVariantNumericOrdinal(FontVariantNumericOrdinal variant) { m_variantNumericOrdinal = std::to_underlying(variant); }
-    void setVariantNumericSlashedZero(FontVariantNumericSlashedZero variant) { m_variantNumericSlashedZero = std::to_underlying(variant); }
-    void setVariantAlternates(const FontVariantAlternates& variant) { m_variantAlternates = variant; }
-    void setVariantAlternates(FontVariantAlternates&& variant) { m_variantAlternates = WTF::move(variant); }
-    void setVariantEastAsianVariant(FontVariantEastAsianVariant variant) { m_variantEastAsianVariant = std::to_underlying(variant); }
-    void setVariantEastAsianWidth(FontVariantEastAsianWidth variant) { m_variantEastAsianWidth = std::to_underlying(variant); }
-    void setVariantEastAsianRuby(FontVariantEastAsianRuby variant) { m_variantEastAsianRuby = std::to_underlying(variant); }
-    void setVariantEmoji(FontVariantEmoji variant) { m_variantEmoji = std::to_underlying(variant); }
-    NODELETE void setVariantEastAsian(FontVariantEastAsianValues);
-    NODELETE void setVariantNumeric(FontVariantNumericValues);
-    NODELETE void setVariantLigatures(FontVariantLigaturesValues);
-    void setOpticalSizing(FontOpticalSizing sizing) { m_opticalSizing = std::to_underlying(sizing); }
+    void setResolvedOpticalSizing(ResolvedOpticalSizing type) { m_resolvedOpticalSizing = std::to_underlying(type); }
     void setShouldAllowUserInstalledFonts(AllowUserInstalledFonts shouldAllowUserInstalledFonts) { m_shouldAllowUserInstalledFonts = std::to_underlying(shouldAllowUserInstalledFonts); }
-    void setShouldDisableLigaturesForSpacing(bool shouldDisableLigaturesForSpacing) { m_shouldDisableLigaturesForSpacing = shouldDisableLigaturesForSpacing; }
     void setFontPalette(const FontPalette& fontPalette) { m_fontPalette = fontPalette; }
     void setFontSizeAdjust(FontSizeAdjust fontSizeAdjust) { m_sizeAdjust = fontSizeAdjust; }
 
@@ -167,9 +117,8 @@ private:
     }
 
     // FIXME: Investigate moving these into their own object on the heap (to save memory).
-    FontFeatureSettings m_featureSettings;
+    FontFeatureSettings m_features;
     FontVariationSettings m_variationSettings;
-    FontVariantAlternates m_variantAlternates;
     FontPalette m_fontPalette;
     FontSizeAdjust m_sizeAdjust;
     AtomString m_usedLocale;
@@ -178,33 +127,11 @@ private:
     float m_usedSize { 0 }; // Size adjusted for the minimum font size and the zoom factor.
 
     PREFERRED_TYPE(FontOrientation) unsigned m_orientation : 1; // Whether the font is rendering on a horizontal line or a vertical line.
-    PREFERRED_TYPE(NonCJKGlyphOrientation) unsigned m_nonCJKGlyphOrientation : 1; // Only used by vertical text. Determines the default orientation for non-ideograph glyphs.
     PREFERRED_TYPE(FontWidthVariant) unsigned m_widthVariant : 2;
-    PREFERRED_TYPE(TextRenderingMode) unsigned m_textRendering : 2;
-    unsigned m_script : 7; // UScriptCode - Used to help choose an appropriate font for generic font families.
     PREFERRED_TYPE(FontSynthesisLonghandValue) unsigned m_fontSynthesisWeight : 1;
     PREFERRED_TYPE(FontSynthesisStyleLonghandValue) unsigned m_fontSynthesisStyle : 2;
-    PREFERRED_TYPE(FontSynthesisLonghandValue) unsigned m_fontSynthesisCaps : 1;
-    PREFERRED_TYPE(FontVariantLigatures) unsigned m_variantCommonLigatures : 2;
-    PREFERRED_TYPE(FontVariantLigatures) unsigned m_variantDiscretionaryLigatures : 2;
-    PREFERRED_TYPE(FontVariantLigatures) unsigned m_variantHistoricalLigatures : 2;
-    PREFERRED_TYPE(FontVariantLigatures) unsigned m_variantContextualAlternates : 2;
-    PREFERRED_TYPE(FontVariantPosition) unsigned m_variantPosition : 2;
-    PREFERRED_TYPE(FontVariantCaps) unsigned m_variantCaps : 3;
-    PREFERRED_TYPE(FontVariantNumericFigure) unsigned m_variantNumericFigure : 2;
-    PREFERRED_TYPE(FontVariantNumericSpacing) unsigned m_variantNumericSpacing : 2;
-    PREFERRED_TYPE(FontVariantNumericFraction) unsigned m_variantNumericFraction : 2;
-    PREFERRED_TYPE(FontVariantNumericOrdinal) unsigned m_variantNumericOrdinal : 1;
-    PREFERRED_TYPE(FontVariantNumericSlashedZero) unsigned m_variantNumericSlashedZero : 1;
-    PREFERRED_TYPE(FontVariantEastAsianVariant) unsigned m_variantEastAsianVariant : 3;
-    PREFERRED_TYPE(FontVariantEastAsianWidth) unsigned m_variantEastAsianWidth : 2;
-    PREFERRED_TYPE(FontVariantEastAsianRuby) unsigned m_variantEastAsianRuby : 1;
-    PREFERRED_TYPE(FontVariantEmoji) unsigned m_variantEmoji : 2;
-    PREFERRED_TYPE(FontOpticalSizing) unsigned m_opticalSizing : 1;
+    PREFERRED_TYPE(ResolvedOpticalSizing) unsigned m_resolvedOpticalSizing : 2;
     PREFERRED_TYPE(AllowUserInstalledFonts) unsigned m_shouldAllowUserInstalledFonts : 1; // If this description is allowed to match a user-installed font
-    PREFERRED_TYPE(bool) unsigned m_shouldDisableLigaturesForSpacing : 1; // If letter-spacing is nonzero, we need to disable ligatures, which affects font preparation
 };
-
-NODELETE FontStyleAxis variationStyleAxis(const FontDescription&, const FontSelectionSpecifiedCapabilities& faceCapabilities);
 
 } // namespace WebCore

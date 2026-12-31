@@ -1900,8 +1900,13 @@ bool AccessibilityObject::performShowMenuAction()
 bool AccessibilityObject::dispatchTouchEvent()
 {
 #if ENABLE(IOS_TOUCH_EVENTS)
-    if (RefPtr frame = localMainFrame())
-        return frame->eventHandler().dispatchSimulatedTouchEvent(clickPoint());
+    if (RefPtr frame = localMainFrame()) {
+        // The main frame's event handler expects a window point, and clickPoint() is in this object's own frame's contents.
+        IntPoint location = clickPoint();
+        if (RefPtr frameView = documentFrameView())
+            location = frameView->contentsToWindow(location);
+        return frame->eventHandler().dispatchSimulatedTouchEvent(location);
+    }
 #endif
     return false;
 }
@@ -3495,6 +3500,16 @@ AccessibilityRole AccessibilityObject::ariaRoleToWebCoreRole(const String& value
 
 String AccessibilityObject::computedRoleString() const
 {
+    // Elements that aren't rendered (display: none, or inside display: none) or are visibility: hidden have no role.
+    // Image map areas and the options of a select are never rendered but are exposed through their image or select.
+    if (RefPtr element = this->element()) {
+        CheckedPtr renderer = element->renderer();
+        bool isExposedWithoutRenderer = is<HTMLAreaElement>(*element) || is<HTMLOptionElement>(*element) || is<HTMLOptGroupElement>(*element);
+        bool isHidden = renderer ? isVisibilityHidden(*renderer) : !isExposedWithoutRenderer && !element->hasDisplayContents() && isIgnored();
+        if (isHidden)
+            return reverseAriaRoleMap().get(std::to_underlying(AccessibilityRole::Presentational));
+    }
+
     // We only finalize some roles, like a list without markers, after adding children, so add them now.
     const_cast<AccessibilityObject*>(this)->updateChildrenIfNecessary();
 

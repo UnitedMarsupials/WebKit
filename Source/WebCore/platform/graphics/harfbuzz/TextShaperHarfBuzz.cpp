@@ -29,7 +29,6 @@
 #include "CairoUtilities.h"
 #include "Font.h"
 #include "FontDescription.h"
-#include "FontFeatureResolution.h"
 #include "FontTaggedSettings.h"
 #include "HbUniquePtr.h"
 #include "SurrogatePairAwareTextIterator.h"
@@ -38,6 +37,8 @@
 #include <hb-ft.h>
 #include <hb-icu.h>
 #include <hb-ot.h>
+#include <wtf/text/StringToIntegerConversion.h>
+#include <wtf/text/StringView.h>
 
 #if ENABLE(VARIATION_FONTS)
 #include FT_MULTIPLE_MASTERS_H
@@ -169,28 +170,35 @@ static void fillShapedGlyphRun(ShapedGlyphRun& run, hb_buffer_t* buffer, const F
 
 static Vector<hb_feature_t, 4> fontFeatures(const FontDescription& description, bool enableKerning, const FontPlatformData& fontPlatformData)
 {
-    FeaturesMap featuresToBeApplied;
+    FontFeatureSettings featuresToBeApplied;
 
     auto* fcPattern = fontPlatformData.fcPattern();
     FcChar8* fcFontFeature;
     for (int i = 0; FcPatternGetString(fcPattern, FC_FONT_FEATURES, i, &fcFontFeature) == FcResultMatch; ++i) {
-        auto fcFontFeatureSpan = unsafeSpanIncludingNullTerminator(reinterpret_cast<char*>(fcFontFeature)).subspan<0, 5>();
-        featuresToBeApplied.set(fontFeatureTag(fcFontFeatureSpan), 1);
+        // Either "tag" or "tag=value".
+        auto feature = StringView::fromLatin1(byteCast<char>(fcFontFeature));
+        if (feature.length() < 4 || (feature.length() > 4 && feature[4] != '='))
+            continue;
+        auto value = feature.length() == 4 ? 1 : parseInteger<int>(feature.substring(5));
+        if (!value)
+            continue;
+        FontTag tag { static_cast<char>(feature[0]), static_cast<char>(feature[1]), static_cast<char>(feature[2]), static_cast<char>(feature[3]) };
+        featuresToBeApplied.insert({ tag, *value });
     }
 
-    featuresToBeApplied.set(fontFeatureTag("kern"), enableKerning ? 1 : 0);
+    featuresToBeApplied.insert({ fontFeatureTag("kern"), enableKerning ? 1 : 0 });
 
     if (fontPlatformData.orientation() == FontOrientation::Vertical) {
-        featuresToBeApplied.set(fontFeatureTag("vert"), 1);
-        featuresToBeApplied.set(fontFeatureTag("vrt2"), 1);
+        featuresToBeApplied.insert({ fontFeatureTag("vert"), 1 });
+        featuresToBeApplied.insert({ fontFeatureTag("vrt2"), 1 });
     }
 
-    applyFontFeatures(featuresToBeApplied, description);
+    featuresToBeApplied.insert(description.features());
 
     Vector<hb_feature_t, 4> features(ReserveCapacityTag { }, featuresToBeApplied.size());
-    for (auto& iter : featuresToBeApplied) {
-        auto& tag = iter.key;
-        features.append({ HB_TAG(tag[0], tag[1], tag[2], tag[3]), static_cast<uint32_t>(iter.value), 0, static_cast<unsigned>(-1) });
+    for (auto& feature : featuresToBeApplied) {
+        auto tag = feature.tag();
+        features.append({ HB_TAG(tag[0], tag[1], tag[2], tag[3]), static_cast<uint32_t>(feature.value()), 0, static_cast<unsigned>(-1) });
     }
 
     return features;
@@ -278,7 +286,7 @@ static hb_script_t findScriptForVerticalGlyphSubstitution(hb_face_t* face)
     return HB_SCRIPT_INVALID;
 }
 
-void TextShaper::shape(const Font& font, std::span<const char16_t> characters, bool, std::span<const PrecomposedCluster>, Client& client) const
+void TextShaper::shape(const Font& font, std::span<const char16_t> characters, bool, std::span<const PrecomposedCluster>, ShapedGlyphRuns& runs, NOESCAPE const ScopedLambda<void(ShapedGlyphRun&, const SubstitutedFont&)>&) const
 {
     // HarfBuzz composes a cluster when it shapes, so the precomposed clusters are not needed.
     Vector<HBRun> runList;
@@ -291,8 +299,7 @@ void TextShaper::shape(const Font& font, std::span<const char16_t> characters, b
         offset = run->endIndex;
     }
 
-    size_t runCount = runList.size();
-    if (!runCount)
+    if (runList.isEmpty())
         return;
 
     const auto& fontPlatformData = font.platformData();
@@ -336,9 +343,7 @@ void TextShaper::shape(const Font& font, std::span<const char16_t> characters, b
         hb_buffer_set_script(buffer.get(), findScriptForVerticalGlyphSubstitution(face.get()));
 
     bool isRTL = m_parameters.direction == TextDirection::RTL;
-    for (unsigned i = 0; i < runCount; ++i) {
-        auto& run = runList[isRTL ? runCount - i - 1 : i];
-
+    for (auto& run : runList) {
         if (fontPlatformData.orientation() != FontOrientation::Vertical)
             hb_buffer_set_script(buffer.get(), hb_icu_script_to_script(run.script));
         if (!m_parameters.mayUseNaturalWritingDirection || m_parameters.directionalOverride)
@@ -350,9 +355,10 @@ void TextShaper::shape(const Font& font, std::span<const char16_t> characters, b
         hb_buffer_add_utf16(buffer.get(), reinterpret_cast<const uint16_t*>(characters.data()), characters.size(), run.startIndex, run.endIndex - run.startIndex);
 
         hb_shape(harfBuzzFont.get(), buffer.get(), features.isEmpty() ? nullptr : features.span().data(), features.size());
-        auto& shapedRun = client.createRun();
+        runs.constructAndAppend();
+        auto& shapedRun = runs.last();
+        shapedRun.font = &font;
         fillShapedGlyphRun(shapedRun, buffer.get(), font, run.startIndex, run.endIndex);
-        client.didShapeRun(shapedRun, nullptr);
         hb_buffer_reset(buffer.get());
     }
 }

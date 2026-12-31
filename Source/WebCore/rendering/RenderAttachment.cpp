@@ -37,10 +37,8 @@
 #include "NaturalDimensions.h"
 #include "PaintDispatcher.h"
 #include "RenderBoxInlines.h"
-#include "RenderChildIterator.h"
 #include "RenderObjectInlines.h"
 #include "RenderTheme.h"
-#include "StyleComputedStyle+SettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/URL.h>
 
@@ -80,27 +78,29 @@ LayoutSize RenderAttachment::layoutWideLayoutAttachmentOnly()
 
 void RenderAttachment::layout()
 {
+    auto oldSize = contentBoxRect().size();
+
     if (auto size = layoutWideLayoutAttachmentOnly(); !size.isEmpty()) {
-        setIntrinsicSize(size);
+        setNaturalSize(size);
         RenderReplaced::layout();
         if (hasShadowContent())
-            layoutShadowContent(intrinsicSize());
+            layoutShadowContent(oldSize);
         return;
     }
 
-    LayoutSize newIntrinsicSize = theme().attachmentIntrinsicSize(*this);
+    LayoutSize newNaturalSize = theme().attachmentIntrinsicSize(*this);
 
     if (!theme().attachmentShouldAllowWidthToShrink(*this)) {
-        m_minimumIntrinsicWidth = std::max(m_minimumIntrinsicWidth, newIntrinsicSize.width());
-        newIntrinsicSize.setWidth(m_minimumIntrinsicWidth);
+        m_minimumIntrinsicWidth = std::max(m_minimumIntrinsicWidth, newNaturalSize.width());
+        newNaturalSize.setWidth(m_minimumIntrinsicWidth);
     }
 
-    setIntrinsicSize(newIntrinsicSize);
+    setNaturalSize(newNaturalSize);
 
     RenderReplaced::layout();
     
     if (hasShadowContent())
-        layoutShadowContent(newIntrinsicSize);
+        layoutShadowContent(oldSize);
 }
 
 bool RenderAttachment::shouldDrawBorder() const
@@ -136,15 +136,10 @@ void RenderAttachment::paintReplaced(PaintInfo& paintInfo, const LayoutPoint& of
     theme().paint(*this, paintInfo, paintRect);
 }
 
-void RenderAttachment::layoutShadowContent(const LayoutSize& size)
+bool RenderAttachment::shadowContentSizesItself(const RenderBox& renderBox) const
 {
-    for (CheckedRef renderBox : childrenOfType<RenderBox>(*this)) {
-        CheckedRef style = renderBox->mutableStyle();
-        style->setHeight(Style::PreferredSize::Fixed { size.height() });
-        style->setWidth(Style::PreferredSize::Fixed { size.width() });
-        renderBox->setNeedsLayout(MarkingBehavior::OnlyThis);
-        renderBox->layout();
-    }
+    // The natural size of the attachment comes from the size of this container.
+    return renderBox.element() && renderBox.element() == attachmentElement().wideLayoutShadowContainer();
 }
 
 bool RenderAttachment::paintWideLayoutAttachmentOnly(const PaintInfo& paintInfo, const LayoutPoint& offset) const
@@ -171,7 +166,7 @@ bool RenderAttachment::paintWideLayoutAttachmentOnly(const PaintInfo& paintInfo,
 
 NaturalDimensions RenderAttachment::zoomedNaturalDimensions() const
 {
-    return NaturalDimensions::fixed(FloatSize { intrinsicSize() });
+    return NaturalDimensions::fixed(FloatSize { naturalSizeWithDefaultObjectSizeFallback() });
 }
 
 } // namespace WebCore

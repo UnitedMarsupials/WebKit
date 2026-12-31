@@ -92,7 +92,6 @@ public:
 
     FontTag tag() const { return m_tag; }
     T value() const { return m_value; }
-    bool enabled() const { return value(); }
 
 private:
     FontTag m_tag;
@@ -155,8 +154,6 @@ void FontTaggedSettings<T>::insert(const FontTaggedSettings& other)
     for (auto& setting : other)
         insert(FontTaggedSetting<T> { setting });
 }
-
-using FeaturesMap = HashMap<FontTag, int, FourCharacterTagHash, FourCharacterTagHashTraits>;
 
 using FontFeature = FontTaggedSetting<int>;
 using FontFeatureSettings = FontTaggedSettings<int>;

@@ -454,6 +454,7 @@ void GPUConnectionToWebProcess::didClose(IPC::Connection& connection)
     m_remoteGraphicsContextGLMap.clear();
 #endif
 #if USE(GRAPHICS_LAYER_WC)
+    m_remoteWCLayerTreeHostMap.clear();
     remoteGraphicsStreamWorkQueue().dispatch([webProcessIdentifier = m_webProcessIdentifier] {
 #if ENABLE(WEBGL)
         WCContentBufferManager::singleton().removeAllContentBuffersForProcess(webProcessIdentifier);
@@ -469,7 +470,8 @@ void GPUConnectionToWebProcess::didClose(IPC::Connection& connection)
         m_cdmFactoryProxy->clear();
 #endif
 #if ENABLE(LEGACY_ENCRYPTED_MEDIA)
-    RemoteLegacyCDMFactoryProxy& legacyCdmFactoryProxy();
+    if (m_legacyCdmFactoryProxy)
+        m_legacyCdmFactoryProxy->clear();
 #endif
 
 #if ENABLE(VIDEO)
@@ -738,8 +740,7 @@ void GPUConnectionToWebProcess::createGraphicsContextGL(RemoteGraphicsContextGLI
 #endif
     MESSAGE_CHECK(!attributes.supportWebGLDraftExtensions || m_sharedPreferencesForWebProcess.webGLDraftExtensionsEnabled);
 
-    RefPtr renderingBackend = m_remoteRenderingBackendMap.get(renderingBackendIdentifier);
-    if (!renderingBackend)
+    if (!m_remoteRenderingBackendMap.contains(renderingBackendIdentifier))
         return;
 
     IPC::StreamServerConnectionParameters params;
@@ -750,7 +751,7 @@ void GPUConnectionToWebProcess::createGraphicsContextGL(RemoteGraphicsContextGLI
     MESSAGE_CHECK(streamConnection);
 
     bool isNewEntry = m_remoteGraphicsContextGLMap.ensure(identifier, [&] {
-        return IPC::ScopedActiveMessageReceiveQueue { RemoteGraphicsContextGL::create(*this, WTF::move(attributes), identifier, *renderingBackend, streamConnection.releaseNonNull()) };
+        return IPC::ScopedActiveMessageReceiveQueue { RemoteGraphicsContextGL::create(*this, WTF::move(attributes), identifier, streamConnection.releaseNonNull()) };
     }).isNewEntry;
     ASSERT_UNUSED(isNewEntry, isNewEntry);
 }

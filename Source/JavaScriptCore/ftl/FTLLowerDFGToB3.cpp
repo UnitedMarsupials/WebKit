@@ -3573,7 +3573,24 @@ private:
     {
         JSGlobalObject* globalObject = m_graph.globalObjectFor(m_origin.semantic);
         if (m_node->child1().useKind() == DoubleRepUse) {
-            setDouble(m_out.doubleUnary(m_node->arithUnaryType(), lowDouble(m_node->child1())));
+            LValue argument = lowDouble(m_node->child1());
+            Arith::UnaryType type = m_node->arithUnaryType();
+            if (type == Arith::UnaryType::Cos || type == Arith::UnaryType::Sin) {
+                LBasicBlock slowCase = m_out.newBlock();
+                LBasicBlock continuation = m_out.newBlock();
+
+                ValueFromBlock zeroResult = m_out.anchor(type == Arith::UnaryType::Cos ? m_out.constDouble(1.0) : argument);
+                m_out.branch(m_out.doubleEqual(argument, m_out.constDouble(0.0)), unsure(continuation), unsure(slowCase));
+
+                LBasicBlock lastNext = m_out.appendTo(slowCase, continuation);
+                ValueFromBlock slowResult = m_out.anchor(m_out.doubleUnary(type, argument));
+                m_out.jump(continuation);
+
+                m_out.appendTo(continuation, lastNext);
+                setDouble(m_out.phi(Double, zeroResult, slowResult));
+                return;
+            }
+            setDouble(m_out.doubleUnary(type, argument));
             return;
         }
         LValue argument = lowJSValue(m_node->child1());
@@ -4388,8 +4405,9 @@ private:
             LBasicBlock notCellCase = m_out.newBlock();
             LBasicBlock continuation = m_out.newBlock();
 
+            auto valueType = provenType(m_node->child1());
             m_out.branch(
-                isCell(value, provenType(m_node->child1())), unsure(cellCase), unsure(notCellCase));
+                isCell(value, valueType), unsure(cellCase), unsure(notCellCase));
 
             LBasicBlock lastNext = m_out.appendTo(cellCase, notCellCase);
             ValueFromBlock cellResult = m_out.anchor(getById(value, type));
@@ -4398,6 +4416,20 @@ private:
             auto getByIdFunction = appropriateGetByIdGenericFunction(type);
 
             m_out.appendTo(notCellCase, continuation);
+
+            ValueFromBlock numberResult;
+            if (type == AccessType::GetById && (valueType & SpecBytecodeNumber) && m_graph.isPropertyAbsentFromNumbers(globalObject, m_node->cacheableIdentifier())) {
+                LBasicBlock numberCase = m_out.newBlock();
+                LBasicBlock notNumber = m_out.newBlock();
+                m_out.branch(isNumber(value, valueType & ~SpecCell), unsure(numberCase), unsure(notNumber));
+
+                m_out.appendTo(numberCase, notNumber);
+                numberResult = m_out.anchor(m_out.constInt64(JSValue::encode(jsUndefined())));
+                m_out.jump(continuation);
+
+                m_out.appendTo(notNumber, continuation);
+            }
+
             ValueFromBlock notCellResult = m_out.anchor(vmCall(
                 Int64, getByIdFunction,
                 weakPointer(globalObject), value,
@@ -4405,7 +4437,10 @@ private:
             m_out.jump(continuation);
 
             m_out.appendTo(continuation, lastNext);
-            setJSValue(m_out.phi(Int64, cellResult, notCellResult));
+            if (numberResult)
+                setJSValue(m_out.phi(Int64, cellResult, numberResult, notCellResult));
+            else
+                setJSValue(m_out.phi(Int64, cellResult, notCellResult));
             return;
         }
 

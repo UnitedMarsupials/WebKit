@@ -387,7 +387,7 @@ bool FontBase::supportsAllPetiteCaps() const
     return m_supportsAllPetiteCaps == SupportsFeature::Yes;
 }
 
-static RefPtr<Font> createDerivativeFont(CTFontRef font, float size, FontOrientation orientation, CTFontSymbolicTraits fontTraits, bool syntheticBold, bool syntheticItalic, FontWidthVariant fontWidthVariant, TextRenderingMode textRenderingMode, const FontCustomPlatformData* customPlatformData, const FontMetricsOverrides& metricsOverrides)
+static RefPtr<Font> createDerivativeFont(CTFontRef font, float size, FontOrientation orientation, CTFontSymbolicTraits fontTraits, bool syntheticBold, bool syntheticItalic, FontWidthVariant fontWidthVariant, const FontCustomPlatformData* customPlatformData, const FontMetricsOverrides& metricsOverrides)
 {
     if (!font)
         return nullptr;
@@ -401,7 +401,7 @@ static RefPtr<Font> createDerivativeFont(CTFontRef font, float size, FontOrienta
 
     bool usedSyntheticBold = (fontTraits & kCTFontBoldTrait) && !(scaledFontTraits & kCTFontTraitBold);
     bool usedSyntheticOblique = (fontTraits & kCTFontItalicTrait) && !(scaledFontTraits & kCTFontTraitItalic);
-    FontPlatformData scaledFontData(font, size, usedSyntheticBold, usedSyntheticOblique, orientation, fontWidthVariant, textRenderingMode, metricsOverrides, customPlatformData);
+    FontPlatformData scaledFontData(font, size, usedSyntheticBold, usedSyntheticOblique, orientation, fontWidthVariant, metricsOverrides, customPlatformData);
 
     return Font::create(scaledFontData);
 }
@@ -542,7 +542,7 @@ RefPtr<Font> Font::createFontWithoutSynthesizableFeatures() const
     RetainPtr ctFont = this->ctFont();
     CTFontSymbolicTraits fontTraits = CTFontGetSymbolicTraits(ctFont.get());
     RetainPtr newCTFont = createCTFontWithoutSynthesizableFeatures(ctFont.get());
-    return createDerivativeFont(newCTFont.get(), size, m_platformData.orientation(), fontTraits, m_platformData.syntheticBold(), m_platformData.syntheticOblique(), m_platformData.widthVariant(), m_platformData.textRenderingMode(), protect(m_platformData.customPlatformData()).get(), m_platformData.metricsOverrides());
+    return createDerivativeFont(newCTFont.get(), size, m_platformData.orientation(), fontTraits, m_platformData.syntheticBold(), m_platformData.syntheticOblique(), m_platformData.widthVariant(), protect(m_platformData.customPlatformData()).get(), m_platformData.metricsOverrides());
 }
 
 const Font& Font::nonSyntheticBoldFont() const
@@ -564,7 +564,7 @@ RefPtr<Font> Font::platformCreateScaledFont(const FontDescription&, float scaleF
     RetainPtr<CTFontDescriptorRef> fontDescriptor = adoptCF(CTFontCopyFontDescriptor(ctFont.get()));
     RetainPtr<CTFontRef> scaledFont = adoptCF(CTFontCreateWithFontDescriptor(fontDescriptor.get(), size, nullptr));
 
-    return createDerivativeFont(scaledFont.get(), size, m_platformData.orientation(), fontTraits, m_platformData.syntheticBold(), m_platformData.syntheticOblique(), m_platformData.widthVariant(), m_platformData.textRenderingMode(), protect(m_platformData.customPlatformData()).get(), m_platformData.metricsOverrides());
+    return createDerivativeFont(scaledFont.get(), size, m_platformData.orientation(), fontTraits, m_platformData.syntheticBold(), m_platformData.syntheticOblique(), m_platformData.widthVariant(), protect(m_platformData.customPlatformData()).get(), m_platformData.metricsOverrides());
 }
 
 RefPtr<Font> Font::platformCreateHalfWidthFont() const
@@ -590,7 +590,7 @@ RefPtr<Font> Font::platformCreateHalfWidthFont() const
     auto attributesDescriptor = adoptCF(CTFontDescriptorCreateWithAttributes(attributes.get()));
     auto halfWidthFont = adoptCF(CTFontCreateCopyWithAttributes(ctFont.get(), size, nullptr, attributesDescriptor.get()));
 
-    return createDerivativeFont(halfWidthFont.get(), size, m_platformData.orientation(), fontTraits, m_platformData.syntheticBold(), m_platformData.syntheticOblique(), m_platformData.widthVariant(), m_platformData.textRenderingMode(), protect(m_platformData.customPlatformData()).get(), m_platformData.metricsOverrides());
+    return createDerivativeFont(halfWidthFont.get(), size, m_platformData.orientation(), fontTraits, m_platformData.syntheticBold(), m_platformData.syntheticOblique(), m_platformData.widthVariant(), protect(m_platformData.customPlatformData()).get(), m_platformData.metricsOverrides());
 }
 
 float Font::platformWidthForGlyph(Glyph glyph) const
@@ -608,6 +608,24 @@ float Font::platformWidthForGlyph(Glyph glyph) const
 bool Font::canApplyTransforms(const FontTransformsRequest&) const
 {
     return true;
+}
+
+bool Font::hasOnlyAATSubstitutions() const
+{
+    if (!m_hasOnlyAATSubstitutions) {
+        RetainPtr ctFont = this->ctFont();
+        m_hasOnlyAATSubstitutions = CTFontHasTable(ctFont.get(), kCTFontTableMorx) && !CTFontHasTable(ctFont.get(), kCTFontTableGSUB);
+    }
+    return *m_hasOnlyAATSubstitutions;
+}
+
+static bool mayContainCombiningMarksOrInvisibleCharacters(StringView text)
+{
+    return text.contains([](char16_t character) {
+        if (character < space || (character > '~' && character < noBreakSpace) || character == softHyphen)
+            return true;
+        return character >= 0x300 && !(character >= 0x2010 && character <= 0x2027);
+    });
 }
 
 GlyphBufferAdvance Font::applyTransforms(GlyphBuffer& glyphBuffer, unsigned beginningGlyphIndex, unsigned beginningStringIndex, bool enableKerning, bool requiresShaping, const AtomString& locale, StringView text, TextDirection textDirection) const
@@ -641,8 +659,12 @@ GlyphBufferAdvance Font::applyTransforms(GlyphBuffer& glyphBuffer, unsigned begi
     auto upconvertedCharacters = substring.upconvertedCharacters<bufferSize>();
     auto localeString = locale.isNull() ? nullptr : LocaleCocoa::canonicalLanguageIdentifierFromString(locale);
     auto numberOfInputGlyphs = glyphBuffer.size() - beginningGlyphIndex;
+    // In AAT fonts, cluster composition only affects combining marks, control characters and invisible characters, but can take most of the shaping time.
+    // FIXME: This works around a Core Text performance issue. Remove it once CTFontShapeGlyphs() skips cluster composition when the text does not need it.
+    // Always use it for right-to-left text, because CTFontShapeGlyphs() can crash without it (seen on macOS 15).
+    bool needsClusterComposition = textDirection == TextDirection::RTL || !hasOnlyAATSubstitutions() || mayContainCombiningMarksOrInvisibleCharacters(substring.left(numberOfInputGlyphs));
     // FIXME: Enable kerning for single glyphs when rdar://82195405 is fixed
-    CTFontShapeOptions options = kCTFontShapeWithClusterComposition
+    CTFontShapeOptions options = (needsClusterComposition ? kCTFontShapeWithClusterComposition : 0)
         | (enableKerning && numberOfInputGlyphs ? kCTFontShapeWithKerning : 0)
         | (textDirection == TextDirection::RTL ? kCTFontShapeRightToLeft : 0);
 

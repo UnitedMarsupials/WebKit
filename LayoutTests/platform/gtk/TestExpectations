@@ -66,6 +66,8 @@ imported/w3c/web-platform-tests/webvtt/rendering/cues-with-video/processing-mode
 
 webkit.org/b/320062 imported/w3c/web-platform-tests/web-animations/responsive/toggle-animated-iframe-visibility.html [ ImageOnlyFailure Pass ]
 
+imported/w3c/web-platform-tests/html/user-activation/consumption-crossorigin.sub.html [ Pass ]
+
 # Passing since at least 325332@main.
 
 #////////////////////////////////////////////////////////////////////////////////////////
@@ -262,8 +264,6 @@ fast/forms/validation-message-on-textarea.html [ Skip ]
 
 webkit.org/b/301556 transforms/2d/zoom-menulist.html [ Skip ]
 
-# Since r200320 resource-timing feature is a runtime flag.
-webkit.org/b/158617 fast/dom/Window/window-properties-performance-resource-timing.html [ Failure ]
 webkit.org/b/315934 [ Release ] fast/dom/lazy-image-loading-document-leak.html [ Failure Pass ]
 
 # Resource timing tests are flaky due to redirect timing variability
@@ -275,9 +275,6 @@ webkit.org/b/161586 css3/font-feature-settings-font-face-rendering.html [ ImageO
 webkit.org/b/161962 fast/forms/implicit-submission.html [ Failure Pass ]
 
 webkit.org/b/305558 fast/text/non-integral-initial-letter-simple.html [ ImageOnlyFailure ]
-
-# We render the focus ring differently
-fast/images/image-map-outline-with-scale-transform.html [ ImageOnlyFailure ]
 
 # We don't support APPLE_PAY.
 http/tests/ssl/applepay [ Skip ]
@@ -314,8 +311,6 @@ imported/w3c/web-platform-tests/pointerevents/pointerevent_setpointercapture_ove
 
 webkit.org/b/206872 platform/gtk/scrollbars/main-frame-scrollbar-horizontal-wheel-scroll.html [ ImageOnlyFailure ]
 
-webkit.org/b/208294 fast/images/image-map-outline-in-positioned-container.html [ ImageOnlyFailure ]
-
 webkit.org/b/209275 imported/w3c/web-platform-tests/css/css-writing-modes/central-baseline-alignment-002.xht [ ImageOnlyFailure ]
 webkit.org/b/209275 imported/w3c/web-platform-tests/css/css-writing-modes/central-baseline-alignment-003.xht [ ImageOnlyFailure ]
 webkit.org/b/209275 imported/w3c/web-platform-tests/css/css-writing-modes/inline-block-alignment-004.xht [ ImageOnlyFailure ]
@@ -340,6 +335,7 @@ webkit.org/b/214454 imported/w3c/web-platform-tests/css/css-backgrounds/backgrou
 webkit.org/b/214454 imported/w3c/web-platform-tests/css/css-backgrounds/background-margin-root.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-backgrounds/background-clip-content-box-with-border-radius-003.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-backgrounds/background-clip-padding-box-with-border-radius-003.html [ ImageOnlyFailure ]
+imported/w3c/web-platform-tests/css/css-images/gradient/gradient-single-stop-decreasing-hue-oklch.html [ ImageOnlyFailure ]
 
 webkit.org/b/214470 imported/w3c/web-platform-tests/css/css-backgrounds/background-repeat/background-repeat-round.xht [ ImageOnlyFailure ]
 webkit.org/b/214470 imported/w3c/web-platform-tests/css/css-backgrounds/background-size/background-size-contain.xht [ ImageOnlyFailure ]
@@ -351,6 +347,10 @@ webkit.org/b/277995 imported/w3c/web-platform-tests/css/css-values/attr-all-type
 webkit.org/b/219614 inspector/css/getComputedPrimaryFontForNode.html [ Failure ]
 
 webkit.org/b/131347 svg/custom/hidpi-masking-clipping.svg [ ImageOnlyFailure ]
+
+# Small antialiasing differences at a device scale factor of 2.
+webkit.org/b/131347 fast/borders/hidpi-double-border-with-border-radius-always-produce-solid-line.html [ ImageOnlyFailure ]
+webkit.org/b/213293 fast/images/hidpi-image-position-on-device-pixels-with-border-radius.html [ ImageOnlyFailure ]
 
 webkit.org/b/131934 fast/dom/Window/mozilla-focus-blur.html [ Failure ]
 
@@ -407,7 +407,6 @@ webkit.org/b/188042 imported/w3c/web-platform-tests/infrastructure/assumptions/a
 webkit.org/b/190703 [ Release ] inspector/worker/debugger-pause.html [ Failure Pass Timeout ]
 
 webkit.org/b/194382 mathml/presentation/stretchy-depth-height-symmetric.html [ Failure ]
-imported/w3c/web-platform-tests/mathml/presentation-markup/tables/table-002.html [ Pass ]
 
 webkit.org/b/170484 swipe/main-frame-pinning-requirement.html [ Timeout ]
 
@@ -455,8 +454,6 @@ webkit.org/b/208809 imported/w3c/web-platform-tests/css/WOFF2/tabledata-transfor
 webkit.org/b/208809 imported/w3c/web-platform-tests/css/WOFF2/tabledata-transform-hmtx-004.xht [ ImageOnlyFailure Pass ]
 
 webkit.org/b/262852 fast/forms/datalist/datalist-show-picker.html [ Failure ]
-
-imported/w3c/web-platform-tests/html/dom/render-blocking/remove-element-unblocks-rendering.optional.html [ Failure ]
 
 # Flaky tests detected from 29Jan2023 to 23Feb2023
 webkit.org/b/252878 [ Debug ] fast/frames/exponential-frames.html [ Pass Timeout ]
@@ -803,8 +800,6 @@ webkit.org/b/124349 fast/hidpi/image-srcset-relative-svg-canvas.html [ Pass ]
 
 webkit.org/b/132910 editing/pasteboard/drag-drop-paragraph-crasher.html [ Failure ]
 
-webkit.org/b/133146 fast/sub-pixel/inline-block-with-padding.html [ Failure ]
-
 webkit.org/b/135533 editing/pasteboard/img-srcset-copy-paste-canonicalization.html [ Failure ]
 
 # Smooth scrolling causes failure of scrolling tests
@@ -837,8 +832,6 @@ webkit.org/b/172270 fast/text/font-interstitial-invisible-width-while-loading.ht
 
 webkit.org/b/174460 fast/canvas/canvas-blend-image.html [ Failure ]
 webkit.org/b/174460 fast/canvas/canvas-blend-solid.html [ Failure ]
-
-webkit.org/b/175421 printing/width-overflow.html [ Failure ]
 
 webkit.org/b/285785 printing/background-clip-text.html [ ImageOnlyFailure ]
 webkit.org/b/285785 printing/light-text-dark-background-economy.html [ ImageOnlyFailure ]
@@ -1045,9 +1038,6 @@ fast/images/async-image-body-background-image.html [ Timeout Pass ]
 
 webkit.org/b/304278 inspector/worker/debugger-pause-subworker.html [ Skip ]
 
-# webkit.org/b/304535 ui-serif, ui-sans-serif, ui-monospace, ui-rounded generic families not implemented on GTK
-imported/w3c/web-platform-tests/css/css-fonts/generic-family-lang-attr-cascade.html [ ImageOnlyFailure ]
-
 webkit.org/b/305509 fast/events/drag-selects-image.html [ Failure Pass ]
 webkit.org/b/305509 fast/events/mouse-cursor-change.html [ Failure Pass ]
 webkit.org/b/305509 fast/events/mouse-cursor-no-mousemove.html [ Failure Pass ]
@@ -1066,7 +1056,7 @@ imported/w3c/web-platform-tests/quirks/tables-inherit-color-from-body-quirk-001.
 imported/w3c/web-platform-tests/quirks/tables-inherit-color-from-body-quirk-002.html [ ImageOnlyFailure ]
 
 webkit.org/b/309261 platform/gtk/fast/forms/menulist-typeahead-find.html [ Pass Failure ]
-webkit.org/b/309263 [ Release ] http/tests/inspector/network/resource-sizes-memory-cache.html [ Pass Failure ]
+webkit.org/b/309263 http/tests/inspector/network/resource-sizes-memory-cache.html [ Pass Failure ]
 webkit.org/b/309264 http/tests/xmlhttprequest/redirect-cross-origin-post.html [ Pass Failure ]
 webkit.org/b/309265 fast/reflections/abs-position-in-reflection.html [ Pass Failure ImageOnlyFailure Timeout ]
 webkit.org/b/309266 [ Release ] css3/scroll-snap/scroll-snap-drag-scrollbar-thumb.html [ Pass Failure ]
@@ -1097,8 +1087,6 @@ webkit.org/b/313043 [ Release ] transitions/remove-transition-style.html [ Pass 
 
 imported/w3c/web-platform-tests/css/css-scroll-snap/scroll-target-margin-005.html [ Pass Failure ]
 
-webkit.org/b/303859 imported/w3c/web-platform-tests/html/canvas/element/manual/text/canvas.2d.disconnected.html [ Pass ImageOnlyFailure ]
-
 webkit.org/b/314817 imported/w3c/web-platform-tests/svg/geometry/reftests/circle-004.svg [ ImageOnlyFailure ]
 
 fast/css-grid-layout/flex-content-sized-columns-resize.html [ ImageOnlyFailure Pass ]
@@ -1119,7 +1107,6 @@ webkit.org/b/318024 animations/CSSKeyframesRule-name-null.html [ Pass Timeout ]
 webkit.org/b/318025 animations/font-variations/font-stretch.html [ Pass Timeout ]
 webkit.org/b/318026 [ Release ] fast/canvas/canvas-layer-drawing.html [ Pass ImageOnlyFailure ]
 webkit.org/b/318027 [ Release ] fast/events/mouse-focus-imagemap.html [ Pass Failure ]
-webkit.org/b/318028 [ Release ] fast/parser/entity-end-xmp-tag.html [ Pass Timeout ]
 webkit.org/b/318031 imported/w3c/web-platform-tests/css/filter-effects/filtered-inline-applies-to-block.html [ Pass ImageOnlyFailure ]
 webkit.org/b/157179 fast/events/bogus-dropEffect-effectAllowed.html [ Failure Timeout ]
 webkit.org/b/318035 imported/w3c/web-platform-tests/css/css-view-transitions/iframe-and-main-frame-transition-new-main-new-iframe.html [ Pass ImageOnlyFailure ]
@@ -1130,7 +1117,6 @@ webkit.org/b/318035 imported/w3c/web-platform-tests/css/css-view-transitions/ifr
 
 webkit.org/b/318894 fast/mediastream/audio-unit-reconfigure.html [ Pass Timeout ]
 
-webkit.org/b/318339 [ Release ] fast/parser/entity-comment-in-script-tricky.html [ Pass Timeout ]
 webkit.org/b/318340 accessibility/list/list-active-element-selected-children.html [ Pass Timeout ]
 webkit.org/b/318341 accessibility/display-contents/aria-grid.html [ Pass Timeout ]
 webkit.org/b/318342 [ Release ] http/tests/misc/script-async.html [ Failure Pass ]
@@ -1227,7 +1213,6 @@ webkit.org/b/323779 imported/w3c/web-platform-tests/web-locks/mode-shared.https.
 
 webkit.org/b/324249 [ Release ] fullscreen/full-screen-enter-while-exiting.html [ Timeout Pass ]
 webkit.org/b/324251 [ Debug ] fast/mediastream/stream-switch.html [ Crash Pass Timeout ]
-webkit.org/b/324252 fast/parser/entity-comment-in-textarea.html [ Timeout Pass ]
 webkit.org/b/324254 imported/w3c/web-platform-tests/svg/animations/use-animate-display-none-symbol-2.html [ ImageOnlyFailure Pass ]
 webkit.org/b/324255 imported/w3c/web-platform-tests/webrtc/RTCDataChannel-bufferedAmount.html [ Failure Pass ]
 webkit.org/b/324257 inspector/runtime/getCollectionEntries.html [ Failure Pass ]
@@ -1342,3 +1327,5 @@ webkit.org/b/337062 imported/w3c/web-platform-tests/css/css-anchor-position/anch
 webkit.org/b/337065 fast/repaint/border-shape-change-inner-repaint.html [ ImageOnlyFailure Pass ]
 webkit.org/b/306384 fast/sub-pixel/file-upload-control-at-fractional-offset.html [ ImageOnlyFailure ]
 webkit.org/b/287572 imported/w3c/web-platform-tests/css/css-scrollbars/textarea-scrollbar-width-none.html [ ImageOnlyFailure ]
+
+webkit.org/b/325931 [ Debug ] media/media-source/media-source-hidden-play-before-data.html [ Pass Timeout ]

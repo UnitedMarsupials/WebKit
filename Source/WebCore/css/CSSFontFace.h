@@ -28,6 +28,7 @@
 #include "FontFaceLoadStatus.h"
 #include "FontMetricsOverrides.h"
 #include "FontSelectionAlgorithm.h"
+#include "FontSelectionSpecifiedCapabilities.h"
 #include "FontTaggedSettings.h"
 #include "RenderStyleConstants.h"
 #include "Settings.h"
@@ -137,7 +138,7 @@ public:
 
     void load();
 
-    RefPtr<Font> font(const FontDescription&, bool syntheticBold, bool syntheticItalic, ExternalResourceDownloadPolicy, const FontPaletteValues&, const FontFeatureSettings&);
+    RefPtr<Font> font(const FontDescription&, ExternalResourceDownloadPolicy, const FontPaletteValues&, const FontFeatureSettings&);
 
     static void appendSources(CSSFontFace&, CSSValueList&, ScriptExecutionContext*, bool isInitiatingElementInUserAgentShadowTree);
 

@@ -32,6 +32,7 @@
 
 #include "FontCache.h"
 #include "FontCascade.h"
+#include "FontFeatureResolution.h"
 #include "GlyphPage.h"
 #include "ShapedTextAndDisplayList.h"
 #include <unicode/uchar.h>
@@ -39,6 +40,8 @@
 #include <wtf/text/CharacterProperties.h>
 
 namespace WebCore {
+
+WTF_MAKE_STRUCT_TZONE_ALLOCATED_IMPL(GlyphGeometryCacheEntry);
 
 class MixedFontGlyphPage {
     WTF_MAKE_TZONE_ALLOCATED_INLINE(MixedFontGlyphPage);
@@ -236,6 +239,7 @@ const FontRanges& FontCascadeFonts::realizeFallbackRangesAt(const FontCascadeDes
         return m_realizedFallbackRanges[index];
 
     ASSERT(index == m_realizedFallbackRanges.size());
+    ASSERT(description.features() == resolveFontFeatures(description));
     ASSERT(FontCache::forCurrentThread().generation() == m_generation);
 
     // Build the result in a local to avoid half-initialized entries in m_realizedFallbackRanges.
@@ -920,11 +924,8 @@ void FontCascadeFonts::clearShapedTextCache()
     m_shapedTextCache.clear();
 }
 
-const ShapedText* FontCascadeFonts::getOrCreateCachedShapedText(const TextRun& run, const FontCascade& fontCascade, unsigned from, unsigned to, ForTextEmphasis forTextEmphasis)
+const ShapedText* FontCascadeFonts::getOrCreateCachedShapedText(const TextRun& run, const FontCascade& fontCascade)
 {
-    if (from || to != run.length() || forTextEmphasis == ForTextEmphasis::Yes)
-        return nullptr;
-
     auto* cached = getOrCreateCachedShapedTextAndDisplayList(run, fontCascade);
     return cached ? &cached->shapedText : nullptr;
 }
@@ -943,10 +944,8 @@ ShapedTextAndDisplayList* FontCascadeFonts::getOrCreateCachedShapedTextAndDispla
     if (*cacheEntry)
         return cacheEntry->get();
 
-    auto result = fontCascade.codePathForShaping(run) == FontCascadeCodePath::Complex
-        ? fontCascade.layoutComplexText(run, 0, run.length(), ForTextEmphasis::No)
-        : fontCascade.layoutSimpleText(run, 0, run.length(), ForTextEmphasis::No);
-    result.glyphBuffer.flatten();
+    auto result = fontCascade.layoutTextWithoutCache(run);
+    result.flatten();
 
     *cacheEntry = WTF::makeUnique<ShapedTextAndDisplayList>(WTF::move(result));
 

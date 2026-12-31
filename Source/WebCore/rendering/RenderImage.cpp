@@ -71,13 +71,13 @@
 #include "RenderView.h"
 #include "ReplacedElementIntrinsicSizing.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGImage.h"
 #include "SelectionGeometry.h"
 #include "Settings.h"
 #include "ShareableBitmap.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+InitialInlines.h"
 #include "TextPainter.h"
+#include "TextUtil.h"
 #include <wtf/NativePromise.h>
 #include <wtf/ScopedLambda.h>
 #include <wtf/StackStats.h>
@@ -271,14 +271,14 @@ ImageSizeChangeType RenderImage::setImageSizeForAltText(CachedImage* newImage /*
     if (auto alt = altText(); !alt.isEmpty()) {
         CheckedRef style = this->style();
         auto& font = style->fontCascade();
-        IntSize paddedTextSize(paddingWidth + std::min(ceilf(font.width(RenderBlock::constructTextRun(alt, style))), maxAltTextWidth), paddingHeight + std::min(font.metricsOfPrimaryFont().intHeight(), maxAltTextHeight));
+        IntSize paddedTextSize(paddingWidth + std::min(ceilf(font.width(Layout::TextUtil::textRunForMeasuring(alt, style))), maxAltTextWidth), paddingHeight + std::min(font.metricsOfPrimaryFont().intHeight(), maxAltTextHeight));
         imageSize = imageSize.expandedTo(paddedTextSize);
     }
 
-    if (imageSize == intrinsicSize())
+    if (imageSize == naturalSizeWithDefaultObjectSizeFallback())
         return ImageSizeChangeNone;
 
-    setIntrinsicSize(imageSize);
+    setNaturalSize(imageSize);
     return ImageSizeChangeForAltText;
 }
 
@@ -317,7 +317,7 @@ void RenderImage::imageChanged(const Style::Image& image, const IntRect* rect)
     if (&image != m_styleImage.get())
         return;
 
-    auto paintedSize = hasDecodedImage() ? ReplacedElementIntrinsicSizing { }.resolve(imageNaturalDimensions()).size() : FloatSize { };
+    auto paintedSize = hasDecodedImage() ? ReplacedElementIntrinsicSizing { }.resolve(imageNaturalDimensionsInImagePixels()).size() : FloatSize { };
     incrementVisuallyNonEmptyPixelCountIfNeeded(flooredIntSize(paintedSize));
 
     ImageSizeChangeType imageSizeChange = ImageSizeChangeNone;
@@ -325,6 +325,8 @@ void RenderImage::imageChanged(const Style::Image& image, const IntRect* rect)
     // Set image dimensions, taking into account the size of the alt text.
     if (imageErrorOccurred()) {
         if (element() && !altText().isEmpty() && document().hasPendingStyleRecalc()) {
+            if (updateZoomedNaturalDimensions() && containingBlock())
+                setNeedsLayoutIfNeededAfterNaturalSizeChange();
             m_needsToSetSizeForAltText = true;
             protect(element())->invalidateStyle();
             return;
@@ -341,21 +343,40 @@ void RenderImage::imageChanged(const Style::Image& image, const IntRect* rect)
     }
 }
 
-void RenderImage::updateIntrinsicSizeIfNeeded(const LayoutSize& newSize)
-{
-    if (imageErrorOccurred() || !cachedImage())
-        return;
-    setIntrinsicSize(newSize);
-}
-
 IntSize RenderImage::imageContainerSize() const
 {
     return flooredIntSize(replacedContentRect().size());
 }
 
-NaturalDimensions RenderImage::zoomedNaturalDimensions() const
+NaturalDimensions RenderImage::zoomedImageNaturalDimensions() const
 {
     return imageNaturalDimensions().zoomed(style().usedZoom());
+}
+
+bool RenderImage::updateZoomedNaturalDimensions()
+{
+    auto naturalDimensions = shouldBeSizedByNaturalDimensions() ? std::optional { zoomedImageNaturalDimensions() } : std::nullopt;
+    return std::exchange(m_zoomedNaturalDimensions, naturalDimensions) != naturalDimensions;
+}
+
+NaturalDimensions RenderImage::zoomedNaturalDimensions() const
+{
+    return m_zoomedNaturalDimensions ? *m_zoomedNaturalDimensions : zoomedImageNaturalDimensions();
+}
+
+bool RenderImage::shouldBeSizedByNaturalDimensions() const
+{
+    if (!m_styleImage || imageErrorOccurred())
+        return false;
+    if (RefPtr selectedImage = protect(m_styleImage)->selectedImage(); selectedImage && selectedImage->isGeneratedImage()) {
+        // Like an <img>, the element has no size until the images in a filter() or cross-fade() have loaded.
+        if (!selectedImage->hasDecodedImage())
+            return false;
+        // Without CSSContentReplacementForBeforeAfterEnabled, an image in the content of a ::before or ::after fills its
+        // containing block. Its renderer is anonymous, unlike that of an image that replaces an element.
+        return !isAnonymous() || style().pseudoElementType() || pageSettings().cssContentReplacementForBeforeAfterEnabled;
+    }
+    return protect(m_styleImage)->canDraw(*this);
 }
 
 std::optional<FloatSize> RenderImage::usedImageSize() const
@@ -363,7 +384,7 @@ std::optional<FloatSize> RenderImage::usedImageSize() const
     if (!hasDecodedImage())
         return std::nullopt;
 
-    auto naturalDimensions = imageNaturalDimensions();
+    auto naturalDimensions = imageNaturalDimensionsInImagePixels();
     if (naturalDimensions.width && naturalDimensions.height)
         return FloatSize { *naturalDimensions.width, *naturalDimensions.height };
 
@@ -376,6 +397,13 @@ std::optional<FloatSize> RenderImage::usedImageSize() const
     return containerSize;
 }
 
+void RenderImage::initializeLoadedImage()
+{
+    RenderElement::initializeLoadedImage(protect(m_styleImage));
+    // Don't wait for imageChanged() to do this. It is never called for an image with nothing to load, like a gradient.
+    updateZoomedNaturalDimensions();
+}
+
 void RenderImage::setImage(RefPtr<Style::Image>&& image)
 {
     ASSERT(hasInitializedStyle());
@@ -385,7 +413,14 @@ void RenderImage::setImage(RefPtr<Style::Image>&& image)
             protect(page())->spatialSceneSelector().forgetImage(*imageElement);
     }
 #endif
+    bool removesImage = m_styleImage && !image;
     setLoadedImage(m_styleImage, WTF::move(image));
+
+    bool sizeChanged = updateZoomedNaturalDimensions();
+    if (removesImage && !isRenderMedia() && setImageSizeForAltText() != ImageSizeChangeNone)
+        sizeChanged = true;
+    if (sizeChanged && containingBlock())
+        setNeedsLayoutIfNeededAfterNaturalSizeChange();
 }
 
 NaturalDimensions RenderImage::imageNaturalDimensions() const
@@ -401,14 +436,16 @@ NaturalDimensions RenderImage::imageNaturalDimensions() const
     return styleImage->naturalDimensions(*this, ReplacedElementIntrinsicSizing { });
 }
 
-LayoutSize RenderImage::imageIntrinsicSize(float multiplier) const
+NaturalDimensions RenderImage::imageNaturalDimensionsInImagePixels() const
 {
-    if (!hasDecodedImage())
-        return { };
+#if ENABLE(MULTI_REPRESENTATION_HEIC)
+    if (isMultiRepresentationHEIC())
+        return imageNaturalDimensions();
+#endif
 
-    auto size = ReplacedElementIntrinsicSizing { m_currentPixelDensity }.resolve(imageNaturalDimensions()).size();
-    size.scale(multiplier);
-    return LayoutSize(size / narrowPrecisionToFloat(protect(m_styleImage)->imageResolution().value));
+    if (RefPtr cachedImage = this->cachedImage())
+        return cachedImage->naturalDimensions(protect(m_styleImage)->renditionOptionsForRenderer(*this), cachedImage->allowsOrientationOverride() ? imageOrientation() : ImageOrientation { ImageOrientation::Orientation::FromImage });
+    return imageNaturalDimensions();
 }
 
 ConcreteObjectSize RenderImage::concreteObjectSizeForPainting() const
@@ -490,7 +527,7 @@ std::optional<DrawableImage> RenderImage::drawableImageForAccessibility() const
 
 ConcreteObjectSize RenderImage::defaultConcreteObjectSize() const
 {
-    return defaultConcreteObjectSize(imageNaturalDimensions());
+    return defaultConcreteObjectSize(imageNaturalDimensionsInImagePixels());
 }
 
 ConcreteObjectSize RenderImage::defaultConcreteObjectSize(NaturalDimensions naturalDimensions) const
@@ -539,7 +576,7 @@ RefPtr<ShareableBitmap> RenderImage::createShareableBitmap(const CreateShareable
     if (options.allowAnimatedImages == CreateShareableBitmapFromImageOptions::AllowAnimatedImages::No && styleImage->isAnimated())
         return { };
 
-    auto naturalDimensions = imageNaturalDimensions();
+    auto naturalDimensions = imageNaturalDimensionsInImagePixels();
     if ((naturalDimensions.width && *naturalDimensions.width <= 1) || (naturalDimensions.height && *naturalDimensions.height <= 1))
         return { };
 
@@ -610,21 +647,21 @@ Ref<NativePromise<Ref<ShareableBitmap>, void>> RenderImage::createShareableBitma
 
 void RenderImage::repaintOrMarkForLayout(ImageSizeChangeType imageSizeChange, const IntRect* rect)
 {
-    LayoutSize newIntrinsicSize = imageIntrinsicSize(style().usedZoom());
-    LayoutSize oldIntrinsicSize = intrinsicSize();
-
-    updateIntrinsicSizeIfNeeded(newIntrinsicSize);
+    LayoutSize oldNaturalSize = naturalSizeWithDefaultObjectSizeFallback();
+    bool naturalDimensionsChanged = updateZoomedNaturalDimensions();
+    if (cachedImage() && !imageErrorOccurred() && !protect(m_styleImage)->canDraw(*this))
+        setNaturalSize({ });
 
     // In the case of generated image content using :before/:after/content, we might not be
-    // in the render tree yet. In that case, we just need to update our intrinsic size.
+    // in the render tree yet. In that case, we just need to update our natural size.
     // layout() will be called after we are inserted in the tree which will take care of
     // what we are doing here.
     if (!containingBlock())
         return;
 
-    bool imageSourceHasChangedSize = oldIntrinsicSize != newIntrinsicSize || imageSizeChange != ImageSizeChangeNone;
+    bool imageSourceHasChangedSize = naturalDimensionsChanged || oldNaturalSize != naturalSizeWithDefaultObjectSizeFallback() || imageSizeChange != ImageSizeChangeNone;
 
-    if (imageSourceHasChangedSize && setNeedsLayoutIfNeededAfterIntrinsicSizeChange())
+    if (imageSourceHasChangedSize && setNeedsLayoutIfNeededAfterNaturalSizeChange())
         return;
 
     if (parent()) {
@@ -663,7 +700,7 @@ void RenderImage::imageFinishedLoading(const Style::Image& image)
     RenderReplaced::imageFinishedLoading(image);
 }
 
-void RenderImage::intrinsicSizeChanged()
+void RenderImage::naturalSizeChanged()
 {
     if (RefPtr image = m_styleImage) {
         imageChanged(*image);
@@ -671,16 +708,6 @@ void RenderImage::intrinsicSizeChanged()
     }
     if (!renderTreeBeingDestroyed() && imageRepresentsNothing())
         setNeedsLayout();
-}
-
-void RenderImage::setCurrentPixelDensity(float density)
-{
-    if (m_currentPixelDensity == density)
-        return;
-
-    m_currentPixelDensity = density;
-    if (parent())
-        intrinsicSizeChanged();
 }
 
 bool RenderImage::isShowingMissingOrImageError() const
@@ -792,10 +819,10 @@ void RenderImage::paintMissingImageState(PaintInfo& paintInfo, const LayoutPoint
 
     CheckedRef style = this->style();
     auto& fontCascade = style->fontCascade();
-    auto& fontMetrics = fontCascade.metricsOfPrimaryFont();
+    CheckedRef fontMetrics = fontCascade.metricsOfPrimaryFont();
     auto isHorizontal = writingMode().isHorizontal();
     auto encodedDisplayString = protect(document())->displayStringModifiedByEncoding(altText);
-    auto textRun = RenderBlock::constructTextRun(encodedDisplayString, style, RespectDirection | RespectDirectionOverride);
+    auto textRun = Layout::TextUtil::textRunForPainting(encodedDisplayString, style);
     auto textWidth = LayoutUnit { fontCascade.width(textRun) };
 
     auto hasRoomForAltText = [&] {
@@ -805,7 +832,7 @@ void RenderImage::paintMissingImageState(PaintInfo& paintInfo, const LayoutPoint
         if (availableLogicalWidth < textWidth)
             return false;
         auto availableLogicalHeight = isHorizontal ? (errorPictureDrawn ? imageOffset.height() : usableSize.height()) : usableSize.width();
-        return availableLogicalHeight >= fontMetrics.height();
+        return availableLogicalHeight >= fontMetrics->height();
     };
 
     if (!hasRoomForAltText())
@@ -815,7 +842,7 @@ void RenderImage::paintMissingImageState(PaintInfo& paintInfo, const LayoutPoint
     if (isHorizontal) {
         auto altTextLocation = [&]() -> LayoutPoint {
             auto contentHorizontalOffset = LayoutUnit { borderWidths.left() + padding.left() + (paddingWidth / 2) - missingImageBorderWidth };
-            auto contentVerticalOffset = LayoutUnit { borderWidths.top() + padding.top() + fontMetrics.ascent() + (paddingHeight / 2) - missingImageBorderWidth };
+            auto contentVerticalOffset = LayoutUnit { borderWidths.top() + padding.top() + fontMetrics->ascent() + (paddingHeight / 2) - missingImageBorderWidth };
             if (!style->writingMode().isInlineLeftToRight())
                 contentHorizontalOffset += contentSize.width() - textWidth;
             return paintOffset + LayoutPoint { contentHorizontalOffset, contentVerticalOffset };
@@ -825,7 +852,7 @@ void RenderImage::paintMissingImageState(PaintInfo& paintInfo, const LayoutPoint
         GlyphPainter::drawBidiText(context, fontCascade, textRun, textOrigin);
     } else {
         // FIXME: TextBoxPainter has this logic already, maybe we should transition to some painter class.
-        auto contentLogicalHeight = fontMetrics.height();
+        auto contentLogicalHeight = fontMetrics->height();
         auto adjustedPaintOffset = LayoutPoint { paintOffset.x(), paintOffset.y() - contentLogicalHeight };
 
         auto visualLeft = borderBoxSize().width() / 2 - contentLogicalHeight / 2;
@@ -1126,7 +1153,7 @@ bool RenderImage::computeBackgroundIsKnownToBeObscured(const LayoutPoint& paintO
 
 LayoutUnit RenderImage::minimumReplacedHeight() const
 {
-    return imageErrorOccurred() ? intrinsicSize().height() : 0_lu;
+    return imageErrorOccurred() ? naturalSizeWithDefaultObjectSizeFallback().height() : 0_lu;
 }
 
 void RenderImage::setAltText(const String& elementAltText, bool hasImageElementAltAttribute)
@@ -1174,6 +1201,8 @@ void RenderImage::layout()
         clearNeedsLayout();
         return;
     }
+
+    ASSERT(isSizedByNaturalDimensions() == shouldBeSizedByNaturalDimensions());
 
     StackStats::LayoutCheckPoint layoutCheckPoint;
 
@@ -1226,34 +1255,7 @@ FloatSize RenderImage::preferredAspectRatioAsSize() const
         return { 1.0, 1.0 };
     }
 
-    if (CheckedPtr svgRoot = embeddedSVGRoot()) {
-        auto ratio = svgRoot->preferredAspectRatioAsSize();
-        if (!isHorizontalWritingMode() && !ratio.isEmpty())
-            ratio = ratio.transposedSize();
-
-        if (style().aspectRatio().isRatio() || (style().aspectRatio().isAutoAndRatio() && ratio.isEmpty()))
-            ratio = FloatSize::narrowPrecision(style().aspectRatioLogicalWidth().value, style().aspectRatioLogicalHeight().value);
-
-        return ratio;
-    }
-
     return RenderReplaced::preferredAspectRatioAsSize();
-}
-
-bool RenderImage::shouldInvalidateContentWidths() const
-{
-    if (RenderReplaced::shouldInvalidateContentWidths())
-        return true;
-    return embeddedSVGRoot();
-}
-
-RenderReplaced* RenderImage::embeddedSVGRoot() const
-{
-    if (RefPtr cachedImage = this->cachedImage()) {
-        if (RefPtr image = dynamicDowncast<SVGImage>(cachedImage->image()))
-            return image->defaultInstanceEmbeddedSVGRoot();
-    }
-    return nullptr;
 }
 
 } // namespace WebCore

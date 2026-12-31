@@ -102,7 +102,6 @@ imported/w3c/web-platform-tests/css/css-flexbox/balance/balance-line-count-intri
 imported/w3c/web-platform-tests/css/css-flexbox/balance/balance-min-line-count-006.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-flexbox/balance/balance-zero-size.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-fonts/font-default-04.html [ Pass ]
-imported/w3c/web-platform-tests/css/css-fonts/font-palette-23b.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-fonts/size-adjust-unicode-range-system-fallback.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-grid/grid-lanes/alignment/column-justify-items-center-001.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-grid/grid-lanes/alignment/grid-lanes-align-content-004.html [ Pass ]
@@ -136,6 +135,13 @@ imported/w3c/web-platform-tests/svg/pservers/reftests/radialgradient-fully-overl
 imported/w3c/web-platform-tests/svg/pservers/reftests/stop-color-currentcolor-dynamic-001.svg [ Pass ]
 imported/w3c/web-platform-tests/svg/shapes/rect-03.svg [ Pass ]
 imported/w3c/web-platform-tests/svg/struct/reftests/gradient-in-symbol.svg [ Pass ]
+imported/w3c/web-platform-tests/svg/styling/svg-filter-render-cross-origin-frame-in-cross-origin-frame.tentative.sub.https.html [ ImageOnlyFailure ]
+imported/w3c/web-platform-tests/svg/styling/svg-filter-render-cross-origin-frame-in-same-origin-frame.tentative.https.html [ ImageOnlyFailure ]
+imported/w3c/web-platform-tests/svg/styling/svg-filter-render-cross-origin-frame.tentative.sub.https.html [ ImageOnlyFailure ]
+imported/w3c/web-platform-tests/svg/styling/svg-filter-render-cross-origin-navigation-in-srcdoc-frame.tentative.sub.https.html [ ImageOnlyFailure ]
+imported/w3c/web-platform-tests/svg/styling/svg-filter-render-feimage-cross-origin-frame.tentative.sub.https.html [ ImageOnlyFailure ]
+imported/w3c/web-platform-tests/svg/styling/svg-filter-render-multicol-despan.tentative.sub.https.html [ ImageOnlyFailure ]
+imported/w3c/web-platform-tests/svg/styling/svg-filter-render-same-origin-frame-in-cross-origin-frame.tentative.sub.https.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/svg/text/reftests/opacity.svg [ Pass ]
 webkit.org/b/309044 imported/w3c/web-platform-tests/svg/text/reftests/textpath-shape-001.svg [ ImageOnlyFailure ]
 webkit.org/b/286290 imported/w3c/web-platform-tests/svg/text/reftests/lang-attribute.svg [ ImageOnlyFailure ]
@@ -144,7 +150,6 @@ imported/w3c/web-platform-tests/webvtt/rendering/cues-with-video/processing-mode
 imported/w3c/web-platform-tests/webvtt/rendering/cues-with-video/processing-model/embedded_style_media_queries_resized.html [ Pass ]
 
 imported/w3c/web-platform-tests/css/css-counter-styles/counter-suffix.html [ Pass ]
-imported/w3c/web-platform-tests/css/css-counter-styles/korean-hangul-formal/counter-korean-hangul-formal-extended.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-counter-styles/ready-made/counter-urdu.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-images/object-fit-scale-down-svg-003i.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-images/object-fit-scale-down-svg-003p.html [ Pass ]
@@ -256,6 +261,13 @@ fast/scrolling/rtl-scrollbars-simple.html [ Pass ]
 fast/scrolling/rtl-scrollbars-text-selection-scrolled.html [ Pass ]
 fast/scrolling/rtl-scrollbars-text-selection.html [ Pass ]
 fast/scrolling/rtl-scrollbars.html [ Pass ]
+
+fast/text/design-system-ui-11.html [ Pass ]
+fast/text/design-system-ui-12.html [ Pass ]
+fast/text/design-system-ui-13.html [ Pass ]
+fast/text/design-system-ui-14.html [ Pass ]
+fast/text/design-system-ui-15.html [ Pass ]
+fast/text/design-system-ui-16.html [ Pass ]
 
 http/tests/storageAccess/ [ Pass ]
 http/tests/storageAccess/deny-with-prompt-does-not-preserve-gesture.html [ Skip ]
@@ -392,15 +404,6 @@ imported/w3c/web-platform-tests/css/css-shadow/part/interaction-with-nested-pseu
 imported/w3c/web-platform-tests/css/css-sizing/aspect-ratio/intrinsic-size-005.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-sizing/aspect-ratio/parsing/aspect-ratio-invalid.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-sizing/slice-intrinsic-size.html [ Pass ]
-imported/w3c/web-platform-tests/css/css-text-decor/text-emphasis-color-001.xht [ Pass ]
-imported/w3c/web-platform-tests/css/css-text-decor/text-emphasis-style-string-001.xht [ Pass ]
-imported/w3c/web-platform-tests/css/css-text-decor/text-emphasis-style-property-003.html [ Pass ]
-imported/w3c/web-platform-tests/css/css-text-decor/text-emphasis-style-property-004.html [ Pass ]
-imported/w3c/web-platform-tests/css/css-text-decor/text-emphasis-style-property-015.html [ Pass ]
-imported/w3c/web-platform-tests/css/css-text-decor/text-emphasis-style-property-015a.html [ Pass ]
-imported/w3c/web-platform-tests/css/css-text-decor/text-emphasis-style-property-015b.html [ Pass ]
-imported/w3c/web-platform-tests/css/css-text-decor/text-emphasis-style-property-020.html  [ Pass ]
-imported/w3c/web-platform-tests/css/css-text-decor/text-emphasis-style-property-020a.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-text-decor/text-emphasis-position-over-left-001.xht [ Pass ]
 imported/w3c/web-platform-tests/css/css-text-decor/text-emphasis-position-over-right-001.xht [ Pass ]
 imported/w3c/web-platform-tests/css/css-text-decor/text-emphasis-position-under-left-001.xht [ Pass ]
@@ -408,8 +411,8 @@ imported/w3c/web-platform-tests/css/css-text-decor/text-emphasis-position-under-
 imported/w3c/web-platform-tests/css/css-text-decor/text-shadow/svg-fill-opacity.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-text/text-align/text-align-justify-bidi-control.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-text/text-autospace/text-autospace-001.html [ Pass ]
+imported/w3c/web-platform-tests/css/css-text/hyphens/hyphens-auto-005.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-text/hanging-punctuation/hanging-punctuation-inline-bound-001.html [ Pass ]
-imported/w3c/web-platform-tests/css/css-text/letter-spacing/letter-spacing-ligatures-003.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-text/shaping/shaping_lig-001.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-text/text-transform/text-transform-capitalize-026.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-text/text-transform/text-transform-fullwidth-006.html [ Pass ]
@@ -447,8 +450,6 @@ imported/w3c/web-platform-tests/css/css-values/ch-unit-012.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-writing-modes/baseline-with-orthogonal-flow-001.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-writing-modes/ch-units-vrl-007.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-writing-modes/ch-units-vrl-008.html [ Pass ]
-imported/w3c/web-platform-tests/css/css-writing-modes/mongolian-orientation-001.html [ Pass ]
-imported/w3c/web-platform-tests/css/css-writing-modes/mongolian-orientation-002.html [ Pass ]
 
 imported/w3c/web-platform-tests/css/filter-effects/effect-reference-merge-no-inputs.tentative.html [ Pass ]
 imported/w3c/web-platform-tests/css/filter-effects/filters-sepia-001-test.html [ Pass ]
@@ -471,8 +472,8 @@ imported/w3c/web-platform-tests/html/canvas/element/layers/2d.layer.global-state
 imported/w3c/web-platform-tests/html/canvas/element/manual/compositing/colr-glyph-composition.html [ Pass ]
 imported/w3c/web-platform-tests/html/canvas/element/manual/drawing-images-to-the-canvas/image-orientation/drawImage-from-bitmap-swap-width-height.tentative.html [ Pass ]
 imported/w3c/web-platform-tests/html/canvas/element/manual/filters/canvas-filter-opacity.html [ Pass ]
-imported/w3c/web-platform-tests/html/canvas/element/manual/filters/canvas-filter-opacity-alpha-and-fillStyle.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/html/canvas/element/manual/filters/canvas-opacity-blend-modes.html [ ImageOnlyFailure ]
+imported/w3c/web-platform-tests/html/canvas/element/manual/image-smoothing/imagesmoothing.html [ Pass ]
 imported/w3c/web-platform-tests/html/canvas/element/text/direction-inherit-rtl.html [ Pass ]
 imported/w3c/web-platform-tests/html/canvas/element/text/direction-rtl.html [ Pass ]
 imported/w3c/web-platform-tests/html/canvas/offscreen/compositing/2d.composite.grid.no_filter.no_shadow.fillRect.html [ Pass ]
@@ -593,7 +594,6 @@ imported/w3c/web-platform-tests/css/css-images/conic-gradient-line-height-relati
 imported/w3c/web-platform-tests/css/css-images/conic-gradient-line-height-relative-units-003.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-images/conic-gradient-line-height-relative-units-004.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-images/image-orientation/image-orientation-none-cross-origin-border-image.sub.html [ Pass ]
-imported/w3c/web-platform-tests/css/css-images/image-rendering-mixed-scaled.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-images/radial-gradient-line-height-relative-units-001.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-images/radial-gradient-line-height-relative-units-002.html [ Pass ]
 imported/w3c/web-platform-tests/css/css-images/radial-gradient-line-height-relative-units-003.html [ Pass ]
@@ -765,7 +765,7 @@ imported/w3c/web-platform-tests/service-workers/service-worker/fetch-audio-taint
 
 imported/w3c/web-platform-tests/content-security-policy/font-src/font-match-allowed.sub.html [ Pass ]
 imported/w3c/web-platform-tests/content-security-policy/frame-src/frame-src-same-document.sub.html [ Pass ]
-imported/w3c/web-platform-tests/content-security-policy/gen/top.http-rp/script-src-self/worklet-audio.https.html [ Failure ]
+imported/w3c/web-platform-tests/content-security-policy/gen/top.http-rp/script-src-self/worklet-audio.https.html [ Pass ]
 imported/w3c/web-platform-tests/content-security-policy/gen/top.http-rp/script-src-wildcard/worklet-audio.https.html [ Pass ]
 imported/w3c/web-platform-tests/content-security-policy/gen/top.http-rp/worker-src-none/script-tag.http.html [ Pass ]
 imported/w3c/web-platform-tests/content-security-policy/gen/top.http-rp/worker-src-none/script-tag.https.html [ Pass ]
@@ -779,7 +779,7 @@ imported/w3c/web-platform-tests/content-security-policy/gen/top.http-rp/worker-s
 imported/w3c/web-platform-tests/content-security-policy/gen/top.http-rp/worker-src-wildcard/script-tag.https.html [ Pass ]
 imported/w3c/web-platform-tests/content-security-policy/gen/top.http-rp/worker-src-wildcard/worklet-audio-import-data.https.html [ Pass ]
 imported/w3c/web-platform-tests/content-security-policy/gen/top.http-rp/worker-src-wildcard/worklet-audio.https.html [ Pass ]
-imported/w3c/web-platform-tests/content-security-policy/gen/top.meta/script-src-self/worklet-audio.https.html [ Failure ]
+imported/w3c/web-platform-tests/content-security-policy/gen/top.meta/script-src-self/worklet-audio.https.html [ Pass ]
 imported/w3c/web-platform-tests/content-security-policy/gen/top.meta/script-src-wildcard/worklet-audio.https.html [ Pass ]
 imported/w3c/web-platform-tests/content-security-policy/gen/top.meta/worker-src-none/script-tag.http.html [ Pass ]
 imported/w3c/web-platform-tests/content-security-policy/gen/top.meta/worker-src-none/script-tag.https.html [ Pass ]
@@ -812,9 +812,6 @@ imported/w3c/web-platform-tests/css/css-inline/alignment-baseline/alignment-base
 imported/w3c/web-platform-tests/css/css-inline/alignment-baseline/alignment-baseline-horizontal-001.html?class=mathematical [ Pass ]
 imported/w3c/web-platform-tests/css/css-inline/alignment-baseline/alignment-baseline-horizontal-001.html?class=text-bottom [ Pass ]
 imported/w3c/web-platform-tests/css/css-inline/alignment-baseline/alignment-baseline-horizontal-001.html?class=text-top [ Pass ]
-
-# Passing since 2026-11-15 (326780@main..326784@main).
-imported/w3c/web-platform-tests/css/css-backgrounds/background-clip/clip-text-background-table-cell.html [ Pass ]
 
 # Passing since 326993@main.
 imported/w3c/web-platform-tests/svg/text/reftests/text-bidi-controls-anchors-1.svg [ Pass ]
@@ -882,9 +879,6 @@ imported/w3c/web-platform-tests/css/css-pseudo/selection-over-highlight-001.html
 
 # Passing since 325530@main.
 imported/w3c/web-platform-tests/svg/struct/reftests/conditional-processing-never-rendered-resources.svg [ Pass ]
-
-# Passing since 325849@main.
-imported/w3c/web-platform-tests/css/css-images/conic-gradient-calc-angle-percentage.html [ Pass ]
 
 imported/w3c/web-platform-tests/fs/ [ Pass ]
 storage/filesystemaccess/ [ Pass ]
@@ -1121,6 +1115,10 @@ accessibility/mixed-contenteditable-visible-character-range-hang.html [ Skip ]
 accessibility/mixed-contenteditable-double-br-visible-character-range-hang.html [ Skip ]
 accessibility/visible-character-range-bidi-line-start-hang.html [ Skip ]
 accessibility/visible-character-range-ruby-line-start-hang.html [ Skip ]
+
+# These test Cocoa-only CVPixelBuffer initialization (createCVPixelBufferFromImage() and ImageTransferSessionVT).
+fast/webcodecs/image-decoder-rotated-transparent-uninitialized-memory.html [ Skip ]
+fast/webcodecs/video-frame-from-transparent-image-is-initialized.html [ Skip ]
 
 # Missing AccessibilityUIElement::brailleLabel and AccessibilityUIElement::brailleRoleDescription implementations.
 accessibility/aria-braillelabel.html [ Failure ]
@@ -1409,92 +1407,17 @@ imported/w3c/web-platform-tests/css/CSS2/css1/c5507-padn-r-000.xht [ Pass ]
 imported/w3c/web-platform-tests/css/CSS2/css1/c5510-padn-000.xht [ Pass ]
 
 imported/w3c/web-platform-tests/css/CSS2/floats/line-pushed-by-floats-crash.html [ Skip ]
-imported/w3c/web-platform-tests/css/css-text/hyphens/hyphens-vs-float-clearance-001.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-text/letter-spacing/letter-spacing-ligatures-001.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-text/text-align/text-align-last-justify-br.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-text/text-autospace/text-autospace-002.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/CSS2/visudet/line-height-204.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-001.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-002.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-003.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-004.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-005.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-006.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-007.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-008.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-00B.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-00C.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-00E.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-00F.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-010.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-011.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-012.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-013.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-014.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-015.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-016.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-017.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-018.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-019.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-01A.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-01B.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-01C.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-01D.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-01E.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-01F.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-07F.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-080.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-081.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-082.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-083.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-084.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-085.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-086.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-087.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-088.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-089.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-08A.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-08B.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-08C.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-08D.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-08E.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-08F.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-090.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-091.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-092.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-093.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-094.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-095.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-096.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-097.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-098.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-099.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-09A.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-09B.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-09C.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-09D.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-09E.html [ ImageOnlyFailure ]
-webkit.org/b/229389 imported/w3c/web-platform-tests/css/css-text/white-space/control-chars-09F.html [ ImageOnlyFailure ]
 
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-13.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-16.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-17.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-18.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-19.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-22.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-3.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-4.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-5.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-6.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-7.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-8.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-9.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-add.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-modify.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/font-palette-remove.html [ ImageOnlyFailure ]
+# No test font has the glyphs, so a visible .notdef box is drawn.
+imported/w3c/web-platform-tests/css/css-fonts/font-feature-settings-tibetan.html [ ImageOnlyFailure ]
+imported/w3c/web-platform-tests/css/css-text/letter-spacing/letter-spacing-ligatures-004.html [ ImageOnlyFailure ]
+imported/w3c/web-platform-tests/css/css-writing-modes/mongolian-orientation-002.html [ ImageOnlyFailure ]
+
 webkit.org/b/254359 imported/w3c/web-platform-tests/css/css-fonts/font-size-adjust-010.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/palette-values-rule-add.html [ ImageOnlyFailure ]
-webkit.org/b/230926 imported/w3c/web-platform-tests/css/css-fonts/palette-values-rule-delete.html [ ImageOnlyFailure ]
 webkit.org/b/333683 imported/w3c/web-platform-tests/css/css-fonts/colr-foreground-color-alpha-001.html [ ImageOnlyFailure ]
 webkit.org/b/333683 imported/w3c/web-platform-tests/css/css-fonts/colr-foreground-color-alpha-002.html [ ImageOnlyFailure ]
 
@@ -1700,26 +1623,16 @@ imported/w3c/web-platform-tests/dom/events/scrolling/wheel-event-no-scroll-after
 # Missing support for COLR/CPAL fonts.
 webkit.org/b/218372 fast/text/canvas-color-fonts/stroke-color-shadow-COLR.html [ ImageOnlyFailure ]
 webkit.org/b/218372 fast/text/canvas-color-fonts/stroke-color-shadow-ctm-COLR.html [ ImageOnlyFailure ]
-webkit.org/b/218372 http/tests/canvas/color-fonts/ctm-sbix-2.html [ ImageOnlyFailure ]
 webkit.org/b/218372 http/tests/canvas/color-fonts/ctm-sbix-3.html [ ImageOnlyFailure ]
-webkit.org/b/218372 http/tests/canvas/color-fonts/ctm-sbix-4.html [ ImageOnlyFailure ]
-webkit.org/b/218372 http/tests/canvas/color-fonts/fill-color-sbix-2.html [ ImageOnlyFailure ]
 webkit.org/b/218372 http/tests/canvas/color-fonts/fill-color-sbix-3.html [ ImageOnlyFailure ]
-webkit.org/b/218372 http/tests/canvas/color-fonts/fill-color-sbix-4.html [ ImageOnlyFailure ]
 webkit.org/b/218372 http/tests/canvas/color-fonts/fill-color-shadow-ctm-sbix.html [ ImageOnlyFailure ]
 webkit.org/b/218372 http/tests/canvas/color-fonts/fill-color-shadow-sbix.html [ ImageOnlyFailure ]
-webkit.org/b/218372 http/tests/canvas/color-fonts/fill-gradient-sbix-2.html [ ImageOnlyFailure ]
 webkit.org/b/218372 http/tests/canvas/color-fonts/fill-gradient-sbix-3.html [ ImageOnlyFailure ]
-webkit.org/b/218372 http/tests/canvas/color-fonts/fill-gradient-sbix-4.html [ ImageOnlyFailure ]
 webkit.org/b/218372 http/tests/canvas/color-fonts/stroke-color-sbix.html [ ImageOnlyFailure ]
 webkit.org/b/218372 http/tests/canvas/color-fonts/stroke-color-shadow-ctm-sbix.html [ ImageOnlyFailure ]
 webkit.org/b/218372 http/tests/canvas/color-fonts/stroke-color-shadow-sbix.html [ ImageOnlyFailure ]
-webkit.org/b/218372 http/tests/canvas/color-fonts/stroke-gradient-sbix-2.html [ ImageOnlyFailure ]
 webkit.org/b/218372 http/tests/canvas/color-fonts/stroke-gradient-sbix-3.html [ ImageOnlyFailure ]
-webkit.org/b/218372 http/tests/canvas/color-fonts/stroke-gradient-sbix-4.html [ ImageOnlyFailure ]
-webkit.org/b/218372 http/tests/canvas/color-fonts/text-sbix-2.html [ ImageOnlyFailure ]
 webkit.org/b/218372 http/tests/canvas/color-fonts/text-sbix-3.html [ ImageOnlyFailure ]
-webkit.org/b/218372 http/tests/canvas/color-fonts/text-sbix-4.html [ ImageOnlyFailure ]
 
 # Missing support for EXIF orientation in OpenType-SVG fonts.
 fast/text/otsvg-spacing.html [ ImageOnlyFailure ]
@@ -1861,7 +1774,6 @@ media/media-source/media-source-vp9-mp4-profile1-colors.html [ Skip ]
 webkit.org/b/211995 fast/images/animated-image-mp4.html [ Timeout ]
 
 # Player is often not rendering in image tests, especially in Release
-webkit.org/b/234352 imported/w3c/web-platform-tests/media-source/mediasource-video-is-visible.html [ ImageOnlyFailure ]
 webkit.org/b/234352 media/media-source/media-source-video-renders.html [ ImageOnlyFailure Pass ]
 
 # Race conditions from missing this patch:
@@ -2043,18 +1955,21 @@ webkit.org/b/286930 media/modern-media-controls/scrubber-support/scrubber-suppor
 # HiDPI-related bugs
 #////////////////////////////////////////////////////////////////////////////////////////
 
-webkit.org/b/213293 fast/images/hidpi-image-position-on-device-pixels-with-border-radius.html [ ImageOnlyFailure ]
-
-# HighDPI support is not enabled
-webkit.org/b/131347 fast/hidpi/hidpi-3x-device-pixel-ratio.html [ Failure ]
-webkit.org/b/131347 fast/repaint/hidpi-absolute-positioned-element-wrong-cliprect-after-move.html [ Failure ]
-webkit.org/b/131347 fast/repaint/hidpi-box-with-subpixel-height-inflates.html [ Failure ]
-webkit.org/b/131347 fast/repaint/hidpi-content-inside-iframe-leaves-trails.html [ Failure ]
-webkit.org/b/131347 fast/repaint/hidpi-device-pixel-based-repaint-rect-tracking.html [ Failure ]
-webkit.org/b/131347 fast/repaint/hidpi-transform-on-subpixel-repaintrect.html [ Failure ]
+# Something is still off by one device pixel at a device scale factor of 2.
+webkit.org/b/131347 fast/backgrounds/hidpi-bitmap-background-repeat-on-subpixel-position.html [ ImageOnlyFailure ]
+webkit.org/b/131347 fast/inline/hidpi-inline-text-decoration-with-subpixel-value.html [ ImageOnlyFailure ]
+webkit.org/b/131347 fast/repaint/hidpi-inline-outline-atomic-child-overflow.html [ ImageOnlyFailure ]
 webkit.org/b/131347 fast/repaint/hidpi-wrong-repaint-rect-when-parent-has-noncompositing-transform.html [ Failure ]
-webkit.org/b/131347 fast/block/inside-inlines/hidpi-missing-hugging-outline.html [ ImageOnlyFailure ]
-webkit.org/b/131347 svg/as-image/image-device-pixel-ratio-media-query.html [ ImageOnlyFailure ]
+webkit.org/b/131347 svg/text/hidpi-text-selection-rect-position.html [ ImageOnlyFailure ]
+
+# ImageDiff does not know the device scale factor, so it counts device pixels instead of CSS pixels.
+webkit.org/b/131347 fast/harness/image-diff/hidpi-pixel-tolerance.html [ ImageOnlyFailure ]
+
+# The iframe is one device pixel lower than the block in the reference.
+webkit.org/b/131347 fast/frames/hidpi-position-iframe-on-device-pixel.html [ ImageOnlyFailure ]
+
+# The text is one device pixel higher than in the reference. The fuzzy data of the test covers that only for the font used on Mac.
+webkit.org/b/131347 fast/inline-block/hidpi-margin-top-with-subpixel-value-and-overflow-hidden.html [ ImageOnlyFailure ]
 
 #////////////////////////////////////////////////////////////////////////////////////////
 # End of HiDPI-related bugs
@@ -2154,7 +2069,6 @@ webkit.org/b/330949 http/tests/IndexedDB/transaction-commit-pending-requests-sto
 # MathML-related bugs
 #////////////////////////////////////////////////////////////////////////////////////////
 
-webkit.org/b/212080 imported/w3c/web-platform-tests/mathml/presentation-markup/tables/table-002.html [ Failure ]
 imported/w3c/web-platform-tests/mathml/relations/css-styling/lengths-1.html [ ImageOnlyFailure ]
 
 webkit.org/b/212080 mathml/presentation/href-enter.html [ ImageOnlyFailure ]
@@ -2179,7 +2093,7 @@ webkit.org/b/212080 mathml/presentation/href-style.html [ ImageOnlyFailure ]
 webkit.org/b/203146 fast/canvas/offscreen-enabled.html [ Pass ]
 webkit.org/b/203146 http/wpt/offscreen-canvas [ Pass ]
 
-webkit.org/b/221311 [ Debug ] imported/w3c/web-platform-tests/html/canvas/offscreen/manual/filter/offscreencanvas.filter.w.html [ Slow ]
+webkit.org/b/221311 [ Debug ] imported/w3c/web-platform-tests/html/canvas/offscreen/manual/filter/offscreencanvas.filter.w.html [ Slow Failure ]
 
 # This failure is related with (incomplete?) webgl support for OffscreenCanvas.
 webgl/1.0.x/conformance/offscreencanvas/offscreencanvas-transfer-image-bitmap.html [ Timeout ]
@@ -2318,7 +2232,6 @@ http/tests/security/xss-ALLOWED-xsl-external-entity-xslt-docloader.html [ DumpJS
 webkit.org/b/298703 http/tests/security/webaudio-render-remote-audio-allowed-crossorigin-redirect.html [ Timeout Pass ]
 webkit.org/b/298703 [ Release ] http/tests/security/webaudio-render-remote-audio-blocked-no-crossorigin.html [ Timeout Pass ]
 
-webkit.org/b/336989 http/tests/security/embedded-self-reference-after-url-modified.html [ Failure ]
 
 #////////////////////////////////////////////////////////////////////////////////////////
 # End of Security-related bugs
@@ -2343,7 +2256,6 @@ webkit.org/b/273766 fast/canvas/canvas-scale-shadowBlur.html [ Failure ]
 imported/blink/svg/custom/focus-ring-text.svg [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/svg/painting/marker-005.svg [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/svg/painting/marker-006.svg [ ImageOnlyFailure ]
-svg/text/tspan-outline.html [ ImageOnlyFailure ]
 svg/zoom/page/text-with-non-scaling-stroke.html [ ImageOnlyFailure ]
 
 # Test failing only with swrast
@@ -2352,9 +2264,7 @@ webkit.org/b/273396 fast/block/float/floats-offset-image-quirk.html [ ImageOnlyF
 webkit.org/b/273396 fast/block/float/floats-offset-image-strict-lineheight.html [ ImageOnlyFailure ]
 webkit.org/b/273396 fast/block/float/floats-offset-image-strict.html [ ImageOnlyFailure ]
 webkit.org/b/273396 fast/clip/overflow-hidden-with-border-radius-overflow-clipping-parent.html [ ImageOnlyFailure ]
-webkit.org/b/273396 fast/css/ignore-empty-focus-ring-rects.html [ ImageOnlyFailure ]
 webkit.org/b/273396 fast/css3-text/css3-text-decoration/text-decoration-skip/text-decoration-skip-ink-svg.html [ ImageOnlyFailure ]
-webkit.org/b/273396 fast/inline/hidpi-outline-inline-box-writing-modes.html [ ImageOnlyFailure ]
 webkit.org/b/273396 fast/multicol/clipped-video-in-second-column.html [ ImageOnlyFailure ]
 webkit.org/b/273396 fast/multicol/fixed-stack.html [ ImageOnlyFailure ]
 webkit.org/b/273396 fast/text/canvas-color-fonts/stroke-gradient-COLR.html [ ImageOnlyFailure ]
@@ -2379,7 +2289,6 @@ imported/w3c/web-platform-tests/css/css-images/image-orientation/image-orientati
 webkit.org/b/273396 imported/w3c/web-platform-tests/css/css-text-decor/text-shadow/multiple-noblur.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-text-decor/text-shadow/svg-fill-none.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-text-decor/text-shadow/svg-stroke-dasharray.html [ ImageOnlyFailure ]
-webkit.org/b/273396 imported/w3c/web-platform-tests/css/css-text/hyphens/hyphens-vertical-001.html [ ImageOnlyFailure ]
 
 webkit.org/b/273480 imported/w3c/web-platform-tests/css/geometry/DOMMatrix2DInit-validate-fixup.html [ Failure ]
 
@@ -2579,8 +2488,6 @@ webkit.org/b/291897 svg/transforms/transformed-text-stroke-pattern.html [ ImageO
 #////////////////////////////////////////////////////////////////////////////////////////
 
 webkit.org/b/216024 fast/text/ahom.html [ ImageOnlyFailure ]
-
-webkit.org/b/222753 fast/text/multi-code-unit-simple-path.html [ ImageOnlyFailure ]
 
 webkit.org/b/223416 fast/text/image-alt-text-bidi-2.html [ ImageOnlyFailure ]
 
@@ -2811,6 +2718,9 @@ webkit.org/b/308025 [ arm64 ] webgl/2.0.y/conformance2/query/occlusion-query-sci
 #////////////////////////////////////////////////////////////////////////////////////////
 # WebRTC-related bugs
 #////////////////////////////////////////////////////////////////////////////////////////
+
+# Tests the Cocoa-only RealtimeOutgoingVideoSourceCocoa pixel format guard for GPU process video frames.
+webrtc/video-outgoing-unsupported-pixel-format.html [ Skip ]
 
 webkit.org/b/325855 webrtc/captureCanvas-webrtc.html [ Pass Timeout ]
 
@@ -3155,7 +3065,6 @@ webkit.org/b/214290 imported/w3c/web-platform-tests/css/css-text/white-space/tra
 webkit.org/b/214290 imported/w3c/web-platform-tests/css/css-text/line-break/line-break-anywhere-overrides-uax-behavior-013.html [ ImageOnlyFailure ]
 webkit.org/b/214290 imported/w3c/web-platform-tests/css/css-text/line-break/line-break-anywhere-overrides-uax-behavior-014.html [ ImageOnlyFailure ]
 
-webkit.org/b/214456 imported/w3c/web-platform-tests/css/css-images/conic-gradient-center.html [ Pass ]
 webkit.org/b/214456 imported/w3c/web-platform-tests/css/css-images/multiple-position-color-stop-conic-2.html [ Pass ]
 webkit.org/b/214456 imported/w3c/web-platform-tests/css/css-images/tiled-conic-gradients.html [ Pass ]
 
@@ -3266,7 +3175,6 @@ http/tests/xmlhttprequest/gzip-content-type.html [ Failure Pass ]
 # Tests that fail after unskipping imported/w3c/web-platform-tests/xhr.
 imported/w3c/web-platform-tests/xhr/access-control-preflight-request-must-not-contain-cookie.htm [ Failure ]
 imported/w3c/web-platform-tests/xhr/preserve-ua-header-on-redirect.htm [ Failure ]
-imported/w3c/web-platform-tests/xhr/sync-no-timeout.any.sharedworker.html [ Pass Failure ]
 
 # Timing-sensitive tests that fail with a harness timeout under load.
 webkit.org/b/264596 imported/w3c/web-platform-tests/xhr/xmlhttprequest-timeout-aborted.html?only%20open()ed,%20not%20aborted [ Pass Failure ]
@@ -3744,42 +3652,7 @@ webkit.org/b/264574 imported/w3c/web-platform-tests/css/css-pseudo/backdrop-anim
 
 webkit.org/b/264575 imported/w3c/web-platform-tests/css/css-text-decor/text-combine-emphasis.html [ ImageOnlyFailure ]
 
-webkit.org/b/264577 imported/w3c/web-platform-tests/css/css-text/hyphens/hyphens-auto-004.html [ ImageOnlyFailure ]
 webkit.org/b/264577 imported/w3c/web-platform-tests/css/css-text/line-breaking/line-breaking-replaced-002.html [ ImageOnlyFailure ]
-
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-border-bottom-left-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-border-bottom-right-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-border-end-end-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-border-end-start-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-border-start-end-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-border-start-start-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-border-top-left-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-border-top-right-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-text-border-bottom-left-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-text-border-bottom-right-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-text-border-end-end-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-text-border-end-start-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-text-border-start-end-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-text-border-start-start-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-text-border-top-left-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-search-text-border-top-right-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-text-border-bottom-left-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-text-border-bottom-right-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-text-border-end-end-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-text-border-end-start-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-text-border-start-end-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-text-border-start-start-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-text-border-top-left-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-input-text-border-top-right-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-textarea-border-bottom-left-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-textarea-border-bottom-right-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-textarea-border-end-end-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-textarea-border-end-start-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-textarea-border-start-end-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-textarea-border-start-start-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-textarea-border-top-left-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/kind-of-widget-fallback-textarea-border-top-right-radius-001.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-ui/compute-kind-widget-generated/grouped-kind-of-widget-fallback-border-top-left-radius-001.html [ ImageOnlyFailure ]
 
 # Customizable select feature.
 imported/w3c/web-platform-tests/html/semantics/interactive-elements/the-dialog-element/inert-node-is-unfocusable.html [ Skip ]
@@ -3830,27 +3703,9 @@ webkit.org/b/85969 http/tests/loading/post-in-iframe-with-back-navigation.html [
 
 webkit.org/b/98146 accessibility/svg-bounds.html [ Failure ]
 webkit.org/b/105954 http/tests/navigation/reload-subframe-object.html [ Failure ]
-webkit.org/b/117582 fast/flexbox/clear-overflow-before-scroll-update.html [ Failure ]
 webkit.org/b/118220 http/tests/cache/partitioned-cache-iframe.html [ Failure ]
 
 webkit.org/b/321360 http/tests/navigation/page-cache-shared-worker.html [ Timeout Pass ]
-
-# HighDPI support is not enabled.
-webkit.org/b/131347 fast/backgrounds/hidpi-bitmap-background-repeat-on-subpixel-position.html [ ImageOnlyFailure ]
-webkit.org/b/131347 fast/borders/hidpi-border-clipping-right-after-move.html [ ImageOnlyFailure ]
-webkit.org/b/131347 fast/borders/hidpi-border-radius-with-subpixel-margin-not-renderable.html [ ImageOnlyFailure ]
-webkit.org/b/131347 fast/borders/hidpi-double-border-with-border-radius-always-produce-solid-line.html [ ImageOnlyFailure ]
-webkit.org/b/131347 fast/borders/hidpi-outline-hairline-painting.html [ ImageOnlyFailure ]
-webkit.org/b/131347 fast/borders/hidpi-simple-hairline-border-painting.html [ ImageOnlyFailure ]
-webkit.org/b/131347 fast/inline/hidpi-inline-selection-leaves-gap.html [ ImageOnlyFailure ]
-webkit.org/b/131347 fast/inline/hidpi-inline-text-decoration-with-subpixel-value.html [ ImageOnlyFailure ]
-webkit.org/b/131347 fast/inline/hidpi-pixel-gap-between-adjacent-selection-inlines.html [ ImageOnlyFailure ]
-webkit.org/b/131347 fast/inline/hidpi-select-inline-on-subpixel-position.html [ ImageOnlyFailure ]
-webkit.org/b/131347 fast/layers/hidpi-box-positioned-off-by-one-when-transform-is-present.html [ ImageOnlyFailure ]
-webkit.org/b/131347 fast/table/hidpi-collapsed-border-with-odd-pixel-width.html [ ImageOnlyFailure ]
-webkit.org/b/131347 http/tests/loading/hidpi-preload-picture-sizes.html [ Failure ]
-webkit.org/b/131347 svg/text/hidpi-text-selection-rect-position.html [ ImageOnlyFailure ]
-webkit.org/b/131347 fast/repaint/hidpi-inline-outline-atomic-child-overflow.html [ ImageOnlyFailure ]
 
 webkit.org/b/136109 fast/multicol/mixed-opacity-fixed-test.html [ ImageOnlyFailure ]
 webkit.org/b/136537 fast/sub-pixel/client-width-height-snapping.html [ Failure ]
@@ -3975,7 +3830,6 @@ webkit.org/b/176648 fast/text/mark-matches-broken-line-rendering.html [ ImageOnl
 webkit.org/b/176648 fast/text/mark-matches-rendering.html [ ImageOnlyFailure ]
 webkit.org/b/176649 fast/text/international/synthesized-italic-vertical.html [ ImageOnlyFailure ]
 webkit.org/b/177936 fast/text/all-small-caps-whitespace.html [ ImageOnlyFailure ]
-webkit.org/b/177937 fast/text/unknown-char-notdef.html [ ImageOnlyFailure ]
 webkit.org/b/179611 imported/w3c/web-platform-tests/xhr/send-entity-body-document.htm [ Pass Failure Timeout ]
 webkit.org/b/182763 accessibility/notification-listeners.html [ Failure ]
 
@@ -4029,21 +3883,15 @@ imported/w3c/web-platform-tests/fetch/content-encoding/gzip/bad-gzip-body.any.wo
 imported/w3c/web-platform-tests/fetch/content-length/too-long.window.html [ Failure ]
 imported/w3c/web-platform-tests/fetch/content-type/response.window.html [ Failure ]
 
-webkit.org/b/234529 fast/box-shadow/hidpi-box-shadow-inset-on-subpixel-position.html [ ImageOnlyFailure ]
 webkit.org/b/206756 imported/w3c/web-platform-tests/css/css-backgrounds/background-size/vector/diagonal-percentage-vector-background.html [ Pass ]
 webkit.org/b/206885 imported/w3c/web-platform-tests/css/css-fonts/font-family-name-025.html [ Pass ]
 webkit.org/b/206885 imported/w3c/web-platform-tests/css/css-fonts/font-kerning-04.html [ Pass ]
 webkit.org/b/206885 imported/w3c/web-platform-tests/css/css-fonts/font-kerning-05.html [ Pass ]
 webkit.org/b/206885 imported/w3c/web-platform-tests/css/css-fonts/generic-family-keywords-003.html [ Failure ]
 webkit.org/b/206885 imported/w3c/web-platform-tests/css/css-fonts/quoted-generic-ignored.html [ ImageOnlyFailure ]
-webkit.org/b/206885 imported/w3c/web-platform-tests/css/css-fonts/standard-font-family-11.html [ ImageOnlyFailure ]
-webkit.org/b/206885 imported/w3c/web-platform-tests/css/css-fonts/standard-font-family-12.html [ ImageOnlyFailure ]
-webkit.org/b/206885 imported/w3c/web-platform-tests/css/css-fonts/standard-font-family-13.html [ ImageOnlyFailure ]
-webkit.org/b/206885 imported/w3c/web-platform-tests/css/css-fonts/standard-font-family-14.html [ ImageOnlyFailure ]
-webkit.org/b/206885 imported/w3c/web-platform-tests/css/css-fonts/standard-font-family-15.html [ ImageOnlyFailure ]
-webkit.org/b/206885 imported/w3c/web-platform-tests/css/css-fonts/standard-font-family-16.html [ ImageOnlyFailure ]
 
 # webkit.org/b/315568 Image-only failures from css-fonts WPT resync
+webkit.org/b/315568 imported/w3c/web-platform-tests/css/css-fonts/font-palette-values-relative-colors.html [ ImageOnlyFailure ]
 webkit.org/b/315568 imported/w3c/web-platform-tests/css/css-fonts/font-synthesis-weight-webfont-bold.html [ ImageOnlyFailure ]
 webkit.org/b/315568 imported/w3c/web-platform-tests/css/css-fonts/font-variation-settings-descriptor-01.html [ ImageOnlyFailure ]
 webkit.org/b/315568 imported/w3c/web-platform-tests/css/css-fonts/font-variation-settings-descriptor-03.html [ ImageOnlyFailure ]
@@ -4143,12 +3991,10 @@ webkit.org/b/207062 webkit.org/b/244776 imported/w3c/web-platform-tests/media-so
 
 imported/w3c/web-platform-tests/mathml/relations/css-styling/mozilla-393760-2.xml [ ImageOnlyFailure ]
 
-fast/hidpi/hidpi-nested-layers-missing-content.html [ ImageOnlyFailure ]
 fast/inline/overflowing-content-with-hypens.html [ ImageOnlyFailure ]
 fast/ruby/annotation-with-line-gap.html [ ImageOnlyFailure ]
 fast/scrolling/rtl-scrollbars-alternate-body-dir-attr-does-not-update-scrollbar-placement-2.html [ ImageOnlyFailure Pass ]
 imported/blink/fast/backgrounds/root-background-with-page-scaled-out.html [ ImageOnlyFailure Pass ]
-imported/w3c/web-platform-tests/css/css-text/hyphens/hyphens-vs-float-clearance-002.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-transforms/animation/transform-non-invertible-discrete-interpolation.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-writing-modes/inline-block-alignment-005.xht [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-writing-modes/inline-table-alignment-005.xht [ ImageOnlyFailure ]
@@ -4304,7 +4150,6 @@ webkit.org/b/265942 imported/w3c/web-platform-tests/editing/run [ Slow ]
 webkit.org/b/266719 fast/canvas/offscreen-giant.html [ ImageOnlyFailure ]
 
 # Tests that fail after unskipping imported/w3c/web-platform-tests/html/cross-origin-opener-policy.
-imported/w3c/web-platform-tests/html/cross-origin-opener-policy/navigate-top-to-aboutblank.https.html [ Failure ]
 imported/w3c/web-platform-tests/html/cross-origin-opener-policy/coep-navigate-popup.https.html?0-1 [ Pass Failure ]
 imported/w3c/web-platform-tests/html/cross-origin-opener-policy/coep-navigate-popup.https.html?2-3 [ Pass Failure ]
 imported/w3c/web-platform-tests/html/cross-origin-opener-policy/coep-navigate-popup.https.html?4-last [ Pass Failure ]
@@ -4317,24 +4162,10 @@ webkit.org/b/268238  imported/w3c/web-platform-tests/merchant-validation/complet
 webkit.org/b/268238  imported/w3c/web-platform-tests/merchant-validation/constructor.tentative.https.html [ Skip ]
 webkit.org/b/268238  imported/w3c/web-platform-tests/merchant-validation/onmerchantvalidation-attribute.https.html [ Skip ]
 
-webkit.org/b/179722 compositing/accelerated-layers-after-back.html [ Failure ]
-webkit.org/b/169918 compositing/contents-opaque/control-layer.html [ Failure ]
-webkit.org/b/169918 compositing/fixed-positioned-pseudo-content-no-compositing.html [ Failure ]
-compositing/hidpi-image-backing-store-scaled.html [ Failure ]
-compositing/hidpi-image-backing-store.html [ Failure ]
-webkit.org/b/169918 compositing/hidpi-subpixel-transform-origin.html [ ImageOnlyFailure ]
-webkit.org/b/169918 compositing/hidpi-transform-with-render-layer-on-fractional-pixel-value.html [ ImageOnlyFailure ]
-# The backing store is cleared when page cached in GTK
-webkit.org/b/135348 compositing/iframes/page-cache-layer-tree.html [ Failure ]
 webkit.org/b/192433 compositing/iframes/remove-reinsert-webview-with-iframe.html [ Timeout Failure ]
 webkit.org/b/169918 compositing/layer-creation/deep-tree.html [ ImageOnlyFailure ]
 webkit.org/b/169918 compositing/layer-creation/fixed-position-out-of-view-scaled-scroll.html [ Failure ]
 webkit.org/b/169918 compositing/layer-creation/fixed-position-out-of-view-scaled.html [ Failure ]
-webkit.org/b/169918 compositing/overflow/clipping-behaviour-change-is-not-propagated-to-descendants.html [ Failure ]
-webkit.org/b/169918 compositing/overflow/clipping-behaviour-change-is-not-propagated-to-descendants2.html [ Failure ]
-webkit.org/b/190706 compositing/overflow/composited-scrolling-paint-phases.html [ Failure ]
-webkit.org/b/169918 compositing/overflow/scrolling-without-painting.html [ Failure ]
-webkit.org/b/169918 compositing/overflow/updating-scrolling-content.html [ Failure ]
 webkit.org/b/212744 compositing/repaint/compositing-toggle-in-overflow-scroll-repaint.html [ Failure ]
 webkit.org/b/169918 compositing/repaint/positioned-movement.html [ Failure ]
 webkit.org/b/169918 compositing/repaint/resize-repaint.html [ Failure ]
@@ -4343,26 +4174,16 @@ webkit.org/b/305509 compositing/repaint/needs-no-display-volatile-repaint.html [
 webkit.org/b/169918 compositing/text-on-scaled-layer.html [ ImageOnlyFailure ]
 webkit.org/b/169918 compositing/text-on-scaled-surface.html [ ImageOnlyFailure ]
 webkit.org/b/169918 compositing/tiling/huge-layer-canvas-resize.html [ Failure ]
-webkit.org/b/169918 compositing/tiling/tiled-mask-inwindow.html [ Failure ]
-webkit.org/b/169918 compositing/tiling/tiled-reflection-inwindow.html [ Failure ]
 webkit.org/b/169918 compositing/video/video-border-radius-clipping.html [ ImageOnlyFailure Pass ]
 
 # See also bug #175575
 webkit.org/b/169918 compositing/video/video-object-position.html [ Failure Timeout ]
-webkit.org/b/169918 compositing/visibility/visibility-image-layers-dynamic.html [ Failure ]
 webkit.org/b/186667 compositing/repaint/iframes/composited-iframe-with-fixed-background-doc-repaint.html [ Failure ]
 compositing/canvas/hidpi-canvas-backing-store-invalidation-2.html [ Failure ]
 compositing/canvas/hidpi-canvas-backing-store-invalidation.html [ Failure ]
 compositing/canvas/hidpi-canvas-backing-store.html [ Failure ]
 compositing/layer-creation/no-compositing-for-sticky.html [ Failure ]
-compositing/tiling/tiled-drawing-async-frame-scrolling.html [ Failure ]
 compositing/transforms/perspective-with-scrolling.html [ ImageOnlyFailure ]
-
-# A 1px difference in the position and bounds of a transformed layer (coverage-clipped, iframe-and-layers), and no
-# contents layer for the background color (mask-layer-coverage).
-compositing/visible-rect/coverage-clipped.html [ Failure ]
-compositing/visible-rect/iframe-and-layers.html [ Failure ]
-compositing/visible-rect/mask-layer-coverage.html [ Failure ]
 
 imported/w3c/web-platform-tests/css/css-view-transitions/snapshot-containing-block-includes-scrollbar-gutter.html [ ImageOnlyFailure Pass ]
 
@@ -4819,7 +4640,6 @@ webkit.org/b/306345 [ Release ] imported/w3c/web-platform-tests/html/semantics/e
 webkit.org/b/306384 css3/masking/mask-svg-no-fragmentId.html [ ImageOnlyFailure Pass ]
 webkit.org/b/306384 css3/masking/mask-svg-no-fragmentId-tiled.html [ ImageOnlyFailure Pass ]
 webkit.org/b/306384 fast/css-generated-content/initial-letter-first-line-wrapping.html [ ImageOnlyFailure ]
-imported/w3c/web-platform-tests/css/css-backgrounds/background-clip/clip-text-multiline-background-image.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-transforms/fractional-scale-gradient-bg-obscure-red-bg.html [ Pass ]
 
 webkit.org/b/219498 imported/w3c/web-platform-tests/css/css-scroll-snap/scroll-target-padding-003.html [ Pass ImageOnlyFailure ]
@@ -4885,20 +4705,11 @@ webkit.org/b/310215 fast/loader/submit-form-while-parsing-2.html [ Pass Failure 
 webkit.org/b/310268 fast/css/anchor-position-media-query-viewport-units.html [ Pass ImageOnlyFailure ]
 
 webkit.org/b/310543 fast/css/outline-auto-zoom-canvas.html [ Failure ]
-webkit.org/b/310543 fast/images/imagemap-focus-ring-zoom-style.html [ ImageOnlyFailure ]
-webkit.org/b/310543 fast/images/image-map-outline-with-scale-transform.html [ ImageOnlyFailure ]
 webkit.org/b/310543 fast/repaint/outline-auto-with-default-width-and-offset-repaint.html [ Failure ]
 webkit.org/b/310543 fast/repaint/outline-auto-with-width-less-than-focus-ring-width-and-offset-repaint.html [ Failure ]
 webkit.org/b/310543 fast/repaint/outline-with1px-auto-repaint-rect.html [ Failure ]
 webkit.org/b/310543 fast/repaint/outline-with2px-auto-repaint-rect.html [ Failure ]
 webkit.org/b/310543 fast/repaint/outline-with3px-auto-repaint-rect.html [ Failure ]
-webkit.org/b/310543 css3/color-filters/color-filter-caret-color.html [ ImageOnlyFailure ]
-webkit.org/b/310543 fast/css/caret-color.html [ ImageOnlyFailure ]
-webkit.org/b/310543 fast/css/caret-color-fallback-to-color.html [ ImageOnlyFailure ]
-webkit.org/b/310543 fast/css/caret-color-inherit.html [ ImageOnlyFailure ]
-webkit.org/b/310543 fast/css/caret-color-span-inside-editable-parent.html [ ImageOnlyFailure ]
-webkit.org/b/310543 fast/css/caret-color-with-inherited-color-property.html [ ImageOnlyFailure ]
-webkit.org/b/310543 fast/css/caret-color-with-initial-color-property.html [ ImageOnlyFailure ]
 webkit.org/b/310543 fast/repaint/body-innerhtml-quirks-mode.html [ Pass ImageOnlyFailure ]
 
 webkit.org/b/310742 imported/w3c/web-platform-tests/IndexedDB/blob-valid-before-commit.any.html [ Pass Failure ]
@@ -4930,7 +4741,6 @@ webkit.org/b/257624 imported/blink/fast/text/international/vertical-positioning-
 imported/w3c/web-platform-tests/css/css-highlight-api/painting/custom-highlight-painting-iframe-003.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-highlight-api/painting/custom-highlight-painting-iframe-004.html [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/css/css-pseudo/selection-background-painting-order.html [ ImageOnlyFailure ]
-webkit.org/b/257011 imported/w3c/web-platform-tests/css/css-text/hyphens/hyphens-vertical-002.html [ ImageOnlyFailure ]
 webkit.org/b/224076 imported/w3c/web-platform-tests/css/css-text/white-space/white-space-zero-fontsize-002.html [ ImageOnlyFailure ]
 webkit.org/b/310740 [ Release ] imported/w3c/web-platform-tests/css/css-content/element-replacement-dynamic.html [ Pass ImageOnlyFailure ]
 
@@ -5001,24 +4811,11 @@ media/media-visible-in-viewport-in-fullscreen.html [ Skip ]
 webkit.org/b/316712 fast/forms/validation-message-clone.html [ Failure ]
 webkit.org/b/292843 fast/dom/Window/open-window-min-size.html [ Failure ]
 
-webkit.org/b/316573 fast/parser/empty-text-resource.html [ Pass Timeout ]
-webkit.org/b/325854 fast/parser/entity-comment-in-iframe.html [ Pass Timeout ]
-webkit.org/b/325854 fast/parser/entity-end-script-tag.html [ Pass Timeout ]
 webkit.org/b/316575 [ x86_64 ] http/tests/IndexedDB/collect-IDB-objects.https.html [ Pass Crash Timeout ]
 
 webkit.org/b/317007 fast/replaced/replaced-percentage-size-in-aspect-ratio-shrink-to-fit.html [ ImageOnlyFailure ]
 webkit.org/b/317008 imported/w3c/web-platform-tests/html/semantics/embedded-content/the-img-element/sizes/sizes-auto-resize-observer-removes-auto.html [ Pass Failure ]
 webkit.org/b/317011 imported/w3c/web-platform-tests/css/css-shapes/shape-outside/shape-image/shape-image-018.html [ Pass Timeout ]
-
-webkit.org/b/317010 [ x86_64 ] imported/w3c/web-platform-tests/largest-contentful-paint/ [ Pass Failure ]
-webkit.org/b/317010 [ x86_64 ] imported/w3c/web-platform-tests/largest-contentful-paint/animated/observe-animated-image-gif.tentative.html [ Skip ]
-webkit.org/b/317010 [ x86_64 ] imported/w3c/web-platform-tests/largest-contentful-paint/animated/observe-animated-image-webp.tentative.html [ Skip ]
-webkit.org/b/317010 [ x86_64 ] imported/w3c/web-platform-tests/largest-contentful-paint/animated/observe-animated-image.tentative.html [ Skip ]
-webkit.org/b/317010 [ x86_64 ] imported/w3c/web-platform-tests/largest-contentful-paint/animated/observe-video.tentative.html [ Skip ]
-webkit.org/b/317010 [ x86_64 ] imported/w3c/web-platform-tests/largest-contentful-paint/initially-invisible-images.html [ Skip ]
-webkit.org/b/317010 [ x86_64 ] imported/w3c/web-platform-tests/largest-contentful-paint/video-data-uri.html [ Skip ]
-webkit.org/b/317010 [ x86_64 ] imported/w3c/web-platform-tests/largest-contentful-paint/web-font-styled-text-resize-swap-subnode.html [ Skip ]
-webkit.org/b/317010 [ x86_64 ] imported/w3c/web-platform-tests/largest-contentful-paint/web-font-styled-text-resize-swap.html [ Skip ]
 
 webkit.org/b/317119 fast/repaint/align-content-center-in-composited-layer.html [ Pass ImageOnlyFailure ]
 webkit.org/b/317119 fast/repaint/layer-repaint-with-layout-delta-1.html [ Pass ImageOnlyFailure ]
@@ -5120,8 +4917,34 @@ webkit.org/b/323309 ipc/getpixelbuffer-layerbacking-heap-disclosure.html [ Pass 
 # These now pass on the GLib ports; the generic expectations in LayoutTests/TestExpectations still apply elsewhere.
 webkit.org/b/249918 imported/w3c/web-platform-tests/css/css-lists/list-marker-symbol-bidi.html [ Pass ]
 imported/w3c/web-platform-tests/css/filter-effects/filter-function/filter-function-001.html [ Pass ]
-# Which of the two "hidden parent" subtests fails alternates between runs.
-webkit.org/b/324147 imported/w3c/web-platform-tests/dom/nodes/moveBefore/focus-preserve.html [ Pass Failure ]
+fast/dom/Window/window-properties-performance-resource-timing.html [ Pass ]
+fast/dom/Window/window-properties-performance.html [ Pass ]
+[ Release ] fast/editing/apply-relative-font-style-change-crash-004.html [ Pass ]
+http/tests/css/shared-stylesheet-mutation.html [ Pass ]
+http/tests/misc/object-embedding-svg-delayed-size-negotiation-2.htm [ Pass ]
+http/tests/websocket/tests/hybi/closed-when-entering-page-cache.html [ Pass ]
+http/tests/websocket/tests/hybi/workers/close.html [ Pass ]
+http/wpt/html/browsers/history/the-location-interface/location-protocol-setter-non-broken-async-delegate.html [ Pass ]
+imported/w3c/web-platform-tests/cookies/name/name.html [ Pass ]
+imported/w3c/web-platform-tests/cors/basic.htm [ Pass ]
+imported/w3c/web-platform-tests/html/anonymous-iframe/sharedworker-partitioning.tentative.https.window.html [ Pass ]
+imported/w3c/web-platform-tests/html/browsers/windows/targeting-cross-origin-nested-browsing-contexts.html [ Pass ]
+imported/w3c/web-platform-tests/html/dom/render-blocking/remove-element-unblocks-rendering.optional.html [ Pass ]
+imported/w3c/web-platform-tests/html/rendering/widgets/baseline-alignment-and-overflow.tentative.html [ Pass ]
+[ Release ] imported/w3c/web-platform-tests/html/semantics/embedded-content/the-iframe-element/cross-origin-to-whom-part-2.window.html [ Pass ]
+[ Release ] imported/w3c/web-platform-tests/html/semantics/embedded-content/the-iframe-element/cross-origin-to-whom.window.html [ Pass ]
+[ Release ] imported/w3c/web-platform-tests/html/semantics/embedded-content/the-img-element/relevant-mutations-lazy.html [ Pass ]
+imported/w3c/web-platform-tests/html/semantics/interactive-elements/the-dialog-element/modal-dialog-selection.html [ Pass ]
+imported/w3c/web-platform-tests/html/syntax/charset/without-inheritance.html [ Pass ]
+imported/w3c/web-platform-tests/html/syntax/speculative-parsing/generated/page-load/base-href-script-src.tentative.html [ Pass ]
+[ Release ] imported/w3c/web-platform-tests/service-workers/service-worker/clients-matchall-order.https.html [ Pass ]
+imported/w3c/web-platform-tests/user-timing/clearMarks.html [ Pass ]
+imported/w3c/web-platform-tests/user-timing/mark.html [ Pass ]
+inspector/debugger/setBreakpoint-dfg-and-modify-local.html [ Pass ]
+[ Release ] inspector/debugger/stepping/source-map-stepping-statement.html [ Slow ]
+[ Release ] inspector/debugger/stepping/source-map-stepping.html [ Slow ]
+[ Release ] inspector/debugger/stepping/stepInto-await.html [ Slow ]
+[ Release ] inspector/debugger/stepping/stepOut-await.html [ Slow ]
 
 
 webkit.org/b/225407 imported/w3c/web-platform-tests/css/css-animations/nested-scale-animations.html [ ImageOnlyFailure Pass ]
@@ -5143,9 +4966,6 @@ webkit.org/b/324247 webaudio/MediaElementAudioSource/mediaelementaudiosourcenode
 # Gardening 2026-09-16
 webkit.org/b/324335 [ Debug ] accessibility/accessible-name-chain-depth-no-crash.html [ Timeout Pass ]
 webkit.org/b/324339 imported/w3c/web-platform-tests/html/canvas/offscreen/manual/text/canvas.2d.fillText.html [ ImageOnlyFailure Pass ]
-
-# Gardening 2026-09-18
-imported/w3c/web-platform-tests/css/css-backgrounds/background-clip/clip-border-area-corner-shape.html [ Pass ]
 
 webkit.org/b/206652 imported/w3c/web-platform-tests/websockets/close-invalid.any.html?wpt_flags=h2 [ Pass ]
 webkit.org/b/206652 imported/w3c/web-platform-tests/websockets/close-invalid.any.worker.html?wpt_flags=h2 [ Pass ]
@@ -5335,31 +5155,8 @@ webkit.org/b/336249 inspector/timeline/timeline-recording-stop-waiting.html [ Pa
 webkit.org/b/321411 [ Debug ] imported/w3c/web-platform-tests/IndexedDB/idb-partitioned-coverage.sub.html [ Failure Pass ]
 webkit.org/b/324253 imported/w3c/web-platform-tests/content-security-policy/frame-ancestors/frame-ancestors-nested-same-in-same-url-block.html [ Failure Pass ]
 webkit.org/b/329155 [ x86_64 ] http/tests/IndexedDB/transaction-stop-during-request-dispatch.html [ Failure Pass ]
-webkit.org/b/336422 [ Debug ] imported/w3c/web-platform-tests/html/canvas/offscreen/layers/2d.layer.ctm.shadow-in-transformed-layer.w.html [ Crash ImageOnlyFailure ]
-webkit.org/b/336422 [ Debug ] imported/w3c/web-platform-tests/html/canvas/offscreen/layers/2d.layer.nested-ctx-filter.w.html [ Crash ImageOnlyFailure ]
-webkit.org/b/336422 [ Debug ] imported/w3c/web-platform-tests/html/canvas/offscreen/layers/2d.layer.nested-filters.tentative.w.html [ Crash ImageOnlyFailure ]
 
 webkit.org/b/252878 fast/frames/lots-of-objects.html [ Slow ]
-
-# Canvas fontStretch tests are flaky (WPE since bug 307098; GTK since 330672@main)
-webkit.org/b/307139 imported/w3c/web-platform-tests/html/canvas/offscreen/text/canvas.2d.fontStretch.normal.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307139 imported/w3c/web-platform-tests/html/canvas/element/manual/text/canvas.2d.fontStretch.normal.html [ Pass ImageOnlyFailure ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/element/manual/text/canvas.2d.fontStretch.condensed.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/element/manual/text/canvas.2d.fontStretch.expanded.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/element/manual/text/canvas.2d.fontStretch.extra-condensed.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/element/manual/text/canvas.2d.fontStretch.extra-expanded.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/element/manual/text/canvas.2d.fontStretch.semi-condensed.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/element/manual/text/canvas.2d.fontStretch.semi-expanded.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/element/manual/text/canvas.2d.fontStretch.ultra-condensed.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/element/manual/text/canvas.2d.fontStretch.ultra-expanded.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/offscreen/text/canvas.2d.fontStretch.condensed.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/offscreen/text/canvas.2d.fontStretch.expanded.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/offscreen/text/canvas.2d.fontStretch.extra-condensed.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/offscreen/text/canvas.2d.fontStretch.extra-expanded.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/offscreen/text/canvas.2d.fontStretch.semi-condensed.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/offscreen/text/canvas.2d.fontStretch.semi-expanded.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/offscreen/text/canvas.2d.fontStretch.ultra-condensed.html [ ImageOnlyFailure Pass ]
-webkit.org/b/307098 imported/w3c/web-platform-tests/html/canvas/offscreen/text/canvas.2d.fontStretch.ultra-expanded.html [ ImageOnlyFailure Pass ]
 
 webkit.org/b/308479 imported/w3c/web-platform-tests/html/canvas/element/manual/drawing-text-to-the-canvas/canvas.2d.disconnected-font-size-math.html [ ImageOnlyFailure Pass ]
 
@@ -5369,6 +5166,37 @@ webkit.org/b/336770 [ x86_64 ] fast/canvas/offscreen-toggle-display.html [ Image
 
 webkit.org/b/336692 imported/w3c/web-platform-tests/intersection-observer/target-in-different-window.html [ Failure Pass ]
 webkit.org/b/336692 imported/w3c/web-platform-tests/webrtc/protocol/h264-profile-levels.https.html?rest [ Failure Pass ]
+
+# FontGenericFamilies is used by the main thread and by workers at the same time.
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.fillTextCluster-baseline.tentative.html [ ImageOnlyFailure Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.fillTextCluster-baseline.tentative.w.html [ ImageOnlyFailure Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.fillTextCluster-drawing-styles-change.tentative.html [ ImageOnlyFailure Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.fillTextCluster-drawing-styles-change.tentative.w.html [ ImageOnlyFailure Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.fillTextCluster-font-change.tentative.html [ ImageOnlyFailure Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.fillTextCluster-font-change.tentative.w.html [ ImageOnlyFailure Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.fillTextCluster-options.tentative.html [ Pass Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.fontBoundingBox.ahem.html [ Pass Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.fontBoundingBox.ahem.worker.html [ Pass Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.fontBoundingBox-zero-descent.worker.html [ Pass Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.getActualBoundingBox-exceptions.tentative.html [ Pass Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.strokeTextCluster-baseline.tentative.html [ ImageOnlyFailure Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.strokeTextCluster-baseline.tentative.w.html [ ImageOnlyFailure Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.strokeTextCluster-drawing-styles-change.tentative.html [ ImageOnlyFailure Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.strokeTextCluster-drawing-styles-change.tentative.w.html [ ImageOnlyFailure Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.strokeTextCluster-font-change.tentative.html [ ImageOnlyFailure Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.strokeTextCluster-font-change.tentative.w.html [ ImageOnlyFailure Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.strokeTextCluster-options.tentative.html [ Pass Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.strokeTextCluster-options.tentative.worker.html [ Pass Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.strokeTextCluster-range.tentative.html [ Pass Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.text-clusters-exceptions.tentative.worker.html [ Pass Crash ]
+webkit.org/b/337410 imported/w3c/web-platform-tests/html/canvas/offscreen/text/2d.text.measure.width.basic.html [ Pass Crash ]
+
+webkit.org/b/337308 [ Debug ] imported/w3c/web-platform-tests/css/css-break/firefox-bug-2021187-crash.html [ Crash ]
+
+webkit.org/b/307143 imported/w3c/web-platform-tests/preload/preload-in-data-doc.html [ Pass ImageOnlyFailure ]
+
+webkit.org/b/337059 imported/w3c/web-platform-tests/media-source/mediasource-endofstream.html [ Pass Timeout ]
+webkit.org/b/337493 [ x86_64 ] webanimations/css-transition-retargeting-during-ready-promise.html [ Failure Pass ]
 
 # End: Common failures between GTK and WPE.
 

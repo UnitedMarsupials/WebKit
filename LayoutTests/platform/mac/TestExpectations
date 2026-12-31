@@ -200,9 +200,6 @@ http/tests/security/model-element/model-element-stage-mode-in-iframes.html [ Ski
 # No button tracked
 fast/events/mouseover-button.html [ Skip ]
 
-# Requires testRunner.setMediaType() and implementation
-fast/media/print-restores-previous-mediatype.html [ Skip ]
-
 # Needs testRunner.enableAutoResizeMode()
 fast/autoresize [ Skip ]
 
@@ -1476,8 +1473,6 @@ webkit.org/b/206897 [ Debug ] imported/w3c/web-platform-tests/css/css-background
 webkit.org/b/206897 [ Debug ] imported/w3c/web-platform-tests/css/css-backgrounds/background-size/vector/tall--auto-32px--nonpercent-width-percent-height-viewbox.html [ Skip ]
 webkit.org/b/206897 [ Debug ] imported/w3c/web-platform-tests/css/css-backgrounds/background-size/vector/tall--auto-32px--nonpercent-width-omitted-height.html [ Skip ]
 
-webkit.org/b/255101 imported/w3c/web-platform-tests/css/css-backgrounds/background-clip/clip-text-text-decorations.html [ ImageOnlyFailure ]
-
 webkit.org/b/206604 animations/animation-welcome-safari.html [ Pass Failure ]
 
 webkit.org/b/207062 imported/w3c/web-platform-tests/media-source/mediasource-replay.html [ Pass Failure ]
@@ -2050,6 +2045,8 @@ imported/w3c/web-platform-tests/svg/painting/reftests/marker-path-021.svg [ Imag
 imported/w3c/web-platform-tests/svg/painting/reftests/marker-path-022.svg [ ImageOnlyFailure ]
 imported/w3c/web-platform-tests/svg/painting/reftests/marker-path-023.svg [ ImageOnlyFailure ]
 
+[ x86_64 ] imported/w3c/web-platform-tests/svg/coordinate-systems/viewBox-scaling-path-001.html [ ImageOnlyFailure ]
+
 webkit.org/b/269873 imported/w3c/web-platform-tests/webrtc-extensions/transfer-datachannel-service-worker.https.html [ Pass Failure ]
 
 # webkit.org/b/267869 Multiple queues experiencing sporadic 0.01% ImageOnlyFailures.
@@ -2545,3 +2542,5 @@ imported/w3c/web-platform-tests/service-workers/cache-storage/cache-add.https.an
 webkit.org/b/334627 imported/w3c/web-platform-tests/xml/xslt/xslt-repeated-include-crash.html [ Skip ]
 
 imported/w3c/web-platform-tests/fullscreen/api/document-fullscreen-keyboard-lock-multiple-elements.window.html [ Skip ]
+
+webkit.org/b/337308 [ Debug ] imported/w3c/web-platform-tests/css/css-break/firefox-bug-2021187-crash.html [ Skip ]

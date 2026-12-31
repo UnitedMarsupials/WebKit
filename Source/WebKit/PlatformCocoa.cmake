@@ -522,7 +522,6 @@ list(APPEND WebCore_SERIALIZATION_IN_FILES
 
 list(APPEND WebKit_SOURCES
     NetworkProcess/cocoa/DeviceManagementSoftLink.mm
-    NetworkProcess/cocoa/NetworkSoftLink.mm
     NetworkProcess/cocoa/SecuritySoftLink.mm
 
     Shared/AdditionalFonts.mm
@@ -530,6 +529,7 @@ list(APPEND WebKit_SOURCES
     Shared/Cocoa/AnnotatedMachSendRight.mm
     Shared/Cocoa/BackgroundFetchStateCocoa.mm
     Shared/Cocoa/LaunchLogHook.mm
+    Shared/Cocoa/NetworkSoftLink.mm
     Shared/Cocoa/WKProcessExtension.mm
     Shared/Cocoa/WebKit2InitializeCocoa.mm
 
@@ -930,6 +930,11 @@ if (USE_APPLE_INTERNAL_SDK)
             list(APPEND WebKit_SOURCES ${WebKit_DERIVED_SOURCES_DIR}/${_panorama_swift_source}.swift)
         endif ()
     endforeach ()
+
+    if (EXISTS "${CMAKE_SOURCE_DIR}/../Internal/WebKit/WebKitAdditions/Additions/WKWebView+TextExtractionEnhancements.swift.in")
+        list(APPEND _additions_swift_sources WKWebView+TextExtractionEnhancements)
+        list(APPEND WebKit_SOURCES ${WebKit_DERIVED_SOURCES_DIR}/WKWebView+TextExtractionEnhancements.swift)
+    endif ()
 
     foreach (_additions_swift_source ${_additions_swift_sources})
         add_custom_command(

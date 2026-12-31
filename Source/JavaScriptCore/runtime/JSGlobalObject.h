@@ -658,6 +658,7 @@ public:
     bool m_webAssemblyEnabled { true };
     bool m_needsSiteSpecificQuirks { false };
     bool m_canDoASCIIUCADUCETLocaleCompare { false };
+    bool m_reportsAPIExceptionsToConsoleClient { false };
     unsigned m_globalLexicalBindingEpoch { 1 };
     String m_evalDisabledErrorMessage;
     String m_webAssemblyDisabledErrorMessage;
@@ -967,6 +968,7 @@ public:
     Structure* customSetterFunctionStructure() const { return m_customSetterFunctionStructure.get(this); }
     Structure* nativeStdFunctionStructure() const { return m_nativeStdFunctionStructure.get(this); }
     Structure* numberObjectStructure() const { return m_numberObjectStructure.get(this); }
+    Structure* numberObjectStructureConcurrently() const { return m_numberObjectStructure.getConcurrently(); }
     Structure* regExpStructure() const { return m_regExpStructure.get(); }
     Structure* generatorStructure() const { return m_generatorStructure.get(); }
     Structure* asyncFunctionGeneratorStructure() const { return m_asyncFunctionGeneratorStructure.get(); }
@@ -1099,6 +1101,9 @@ public:
 
     NODELETE JS_EXPORT_PRIVATE void setConsoleClient(WeakPtr<ConsoleClient>&&);
     NODELETE JS_EXPORT_PRIVATE CheckedPtr<ConsoleClient> consoleClient() const;
+
+    bool reportsAPIExceptionsToConsoleClient() const { return m_reportsAPIExceptionsToConsoleClient; }
+    void setReportsAPIExceptionsToConsoleClient(bool reports) { m_reportsAPIExceptionsToConsoleClient = reports; }
 
     void setName(const String&);
     const String& name() const LIFETIME_BOUND { return m_name; }

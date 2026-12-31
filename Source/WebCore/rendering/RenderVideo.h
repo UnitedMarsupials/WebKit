@@ -76,14 +76,15 @@ private:
     void mediaElement() const = delete;
 
     NaturalDimensions zoomedNaturalDimensions() const final;
+    bool shouldBeSizedByNaturalDimensions() const final;
 
-    void intrinsicSizeChanged() final;
-    LayoutSize calculateIntrinsicSizeInternal();
-    LayoutSize calculateIntrinsicSize();
-    bool updateIntrinsicSize();
+    void naturalSizeChanged() final;
+    LayoutSize calculateNaturalSizeInternal();
+    LayoutSize calculateNaturalSize();
+    bool updateNaturalSize();
 
     std::optional<LayoutRect> objectFitContentsRectForFullscreenCompositing(const LayoutRect&) const;
-    LayoutSize posterAwareIntrinsicSize() const;
+    LayoutSize posterAwareNaturalSize() const;
 
     void imageChanged(const Style::Image&, const IntRect*) override final;
 

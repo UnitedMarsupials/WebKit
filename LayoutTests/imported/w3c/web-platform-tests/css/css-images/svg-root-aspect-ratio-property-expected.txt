@@ -1,0 +1,6 @@
+
+PASS img
+PASS object
+PASS img, with contain: size on the root element
+PASS img, with writing-mode: vertical-rl on the root element
+

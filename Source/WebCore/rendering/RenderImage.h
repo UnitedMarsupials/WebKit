@@ -25,6 +25,7 @@
 #pragma once
 
 #include <WebCore/ImageMap.h>
+#include <WebCore/NaturalDimensions.h>
 #include <WebCore/RenderReplaced.h>
 #include <WebCore/StyleImage.h>
 #include <wtf/Platform.h>
@@ -74,12 +75,12 @@ public:
     Style::Image* styleImage() const LIFETIME_BOUND { return m_styleImage.get(); }
     CachedImage* cachedImage() const { return m_styleImage ? m_styleImage->cachedImage() : nullptr; }
     void setImage(RefPtr<Style::Image>&&);
+    void initializeLoadedImage();
     void resetImageAnimation() { resetLoadedImageAnimation(protect(m_styleImage).get()); }
 
     bool hasDecodedImage() const { return m_styleImage && protect(m_styleImage)->hasDecodedImage(); }
     bool imageErrorOccurred() const { return m_styleImage && m_styleImage->errorOccurred(); }
     NaturalDimensions imageNaturalDimensions() const;
-    LayoutSize imageIntrinsicSize(float multiplier) const;
 
     ImageSizeChangeType setImageSizeForAltText(CachedImage* newImage = nullptr);
 
@@ -93,9 +94,6 @@ public:
     bool isGeneratedContent() const { return m_isGeneratedContent; }
 
     WEBCORE_EXPORT String altText() const;
-
-    // https://html.spec.whatwg.org/multipage/images.html#current-pixel-density
-    float currentPixelDensity() const { return m_currentPixelDensity; }
 
     void setHasShadowControls(bool hasShadowControls) { m_hasShadowControls = hasShadowControls; }
     void setHasImageOverlay() { m_hasImageOverlay = true; }
@@ -152,8 +150,6 @@ protected:
     void insertedIntoTree() override;
 #endif
 
-    bool shouldInvalidateContentWidths() const final;
-    RenderReplaced* embeddedSVGRoot() const final;
     bool foregroundIsKnownToBeOpaqueInRect(const LayoutRect& localRect, unsigned maxDepthToTest) const override;
 
     void imageChanged(const Style::Image&, const IntRect* = nullptr) override;
@@ -163,10 +159,15 @@ protected:
     ImageDrawResult paintIntoRect(PaintInfo&, const FloatRect&, const ConcreteObjectSize&) const;
     void layout() override;
 
-    void intrinsicSizeChanged() override;
+    void naturalSizeChanged() override;
 
     NaturalDimensions zoomedNaturalDimensions() const override;
+    bool isSizedByNaturalDimensions() const final { return !!m_zoomedNaturalDimensions; }
 
+    virtual bool shouldBeSizedByNaturalDimensions() const;
+    bool updateZoomedNaturalDimensions();
+
+    NaturalDimensions imageNaturalDimensionsInImagePixels() const;
     ConcreteObjectSize defaultConcreteObjectSize() const;
     ConcreteObjectSize defaultConcreteObjectSize(NaturalDimensions) const;
     std::optional<DrawableImage> drawableImage(ConcreteObjectSize) const;
@@ -177,7 +178,6 @@ protected:
 private:
     // A null element alt text falls back to the alt text in the content property.
     void setAltText(const String& elementAltText, bool hasImageElementAltAttribute);
-    void setCurrentPixelDensity(float);
     void setImageMap(RefPtr<ImageMap>&&, std::optional<ImageMapFocusRing>);
 
     ASCIILiteral renderName() const override { return "RenderImage"_s; }
@@ -197,7 +197,7 @@ private:
     void imageFinishedLoading(const Style::Image&) override final;
 
     IntSize imageSizeForError(CachedImage*) const;
-    void updateIntrinsicSizeIfNeeded(const LayoutSize&);
+    NaturalDimensions zoomedImageNaturalDimensions() const;
     // Update the size of the image to be rendered. Object-fit may cause this to be different from the CSS box's content rect.
     IntSize imageContainerSize() const;
 
@@ -220,7 +220,7 @@ private:
     bool m_hasImageElementAltAttribute { false };
     bool m_hasShadowControls { false };
     bool m_hasImageOverlay { false };
-    float m_currentPixelDensity { 1 };
+    std::optional<NaturalDimensions> m_zoomedNaturalDimensions;
 };
 
 } // namespace WebCore

@@ -195,13 +195,8 @@ Tests/WebKit/WKWebView/IPCTestingAPI.mm @nonARC
 Tests/WebKit/WKWebView/IconLoadingDelegate.mm @nonARC
 Tests/WebKit/WKWebView/ImageAnalysisTests.mm @nonARC
 Tests/WebKit/WKWebView/InAppBrowserPrivacy.mm @nonARC
-Tests/WebKit/WKWebView/IndexedDBDatabaseProcessKill.mm @nonARC
-Tests/WebKit/WKWebView/IndexedDBInPageCache.mm @nonARC
-Tests/WebKit/WKWebView/IndexedDBMultiProcess.mm @nonARC
 Tests/WebKit/WKWebView/IndexedDBPersistence.mm @nonARC
-Tests/WebKit/WKWebView/IndexedDBStructuredCloneBackwardCompatibility.mm @nonARC
 Tests/WebKit/WKWebView/IndexedDBSuspendImminently.mm @nonARC
-Tests/WebKit/WKWebView/IndexedDBUserDelete.mm @nonARC
 Tests/WebKit/WKWebView/InitializeWebViewWhenChangingUserDefaults.mm @nonARC
 Tests/WebKit/WKWebView/InjectedBundleNodeHandleIsSelectElement.mm @nonARC
 Tests/WebKit/WKWebView/InjectedBundleNodeHandleIsTextField.mm @nonARC
@@ -249,6 +244,7 @@ Tests/WebKit/WKWebView/NetworkProcess.mm @nonARC
 Tests/WebKit/WKWebView/NetworkProcessCrashNonPersistentDataStore.mm @nonARC
 Tests/WebKit/WKWebView/NoPauseWhenSwitchingTabs.mm @nonARC
 Tests/WebKit/WKWebView/NoResumeSoundPlayedToTheEndAfterThePageBecomesVisible.mm @nonARC
+Tests/WebKit/WKWebView/NodeHTMLConverter.mm @nonARC
 Tests/WebKit/WKWebView/NotificationAPI.mm @nonARC
 Tests/WebKit/WKWebView/NowPlaying.mm @nonARC
 Tests/WebKit/WKWebView/NowPlayingControlsTests.mm @nonARC
@@ -301,10 +297,8 @@ Tests/WebKit/WKWebView/ResourceLoadDelegate.mm @nonARC
 Tests/WebKit/WKWebView/ResourceLoadStatistics.mm @nonARC
 Tests/WebKit/WKWebView/ResponsivenessTimer.mm @nonARC
 Tests/WebKit/WKWebView/ResponsivenessTimerDoesntFireEarly.mm @nonARC
-Tests/WebKit/WKWebView/RestoreLocalStorage.mm @nonARC
 Tests/WebKit/WKWebView/RestoreScrollPosition.mm @nonARC
 Tests/WebKit/WKWebView/RestoreSessionStateWithoutNavigation.mm @nonARC
-Tests/WebKit/WKWebView/RestoreSessionStorage.mm @nonARC
 Tests/WebKit/WKWebView/RunOpenPanel.mm @nonARC
 Tests/WebKit/WKWebView/RunScriptAfterDocumentLoad.mm @nonARC
 Tests/WebKit/WKWebView/SafeBrowsing.mm @nonARC
@@ -425,7 +419,6 @@ Tests/WebKit/WKWebView/WebContentProcessDidTerminate.mm @nonARC
 Tests/WebKit/WKWebView/WebContentRestrictions.mm @nonARC
 Tests/WebKit/WKWebView/WebCryptoMasterKey.mm @nonARC
 Tests/WebKit/WKWebView/WebLocks.mm @nonARC
-Tests/WebKit/WKWebView/WebProcessKillIDBCleanup.mm @nonARC
 Tests/WebKit/WKWebView/WebProcessTerminate.mm @nonARC
 Tests/WebKit/WKWebView/WebPushDaemon.mm @nonARC
 Tests/WebKit/WKWebView/WebSQLBasics.mm @nonARC

@@ -2844,6 +2844,7 @@
 		CD35F62D9163F05DA3728E53 /* WKFoundTextRange.h in Headers */ = {isa = PBXBuildFile; fileRef = F23063E9C473B36DA6562324 /* WKFoundTextRange.h */; };
 		F4DF72122B0C3A8C009A4522 /* WKBaseScrollView.h in Headers */ = {isa = PBXBuildFile; fileRef = F4DF72102B0C324F009A4522 /* WKBaseScrollView.h */; };
 		F4E038F82F230571003A8F3A /* WKWebView+SystemTextExtraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4E038F72F230567003A8F3A /* WKWebView+SystemTextExtraction.swift */; };
+		C47A3759522EE2309E1A7AF9 /* WKWebView+TextExtractionEnhancements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 402E73587C6549B470E4063F /* WKWebView+TextExtractionEnhancements.swift */; };
 		F4E07ACA2D8479D400322226 /* WKIdentityDocumentPresentmentController.h in Headers */ = {isa = PBXBuildFile; fileRef = F4E07AC52D84701600322226 /* WKIdentityDocumentPresentmentController.h */; };
 		F4E08FDD2D84B27E00322226 /* WKIdentityDocumentPresentmentRequest.h in Headers */ = {isa = PBXBuildFile; fileRef = F4E08FDA2D84AE0500322226 /* WKIdentityDocumentPresentmentRequest.h */; };
 		F4E08FE52D84B98500322226 /* WKIdentityDocumentPresentmentMobileDocumentRequest.h in Headers */ = {isa = PBXBuildFile; fileRef = F4E08FDE2D84B55600322226 /* WKIdentityDocumentPresentmentMobileDocumentRequest.h */; };
@@ -3477,6 +3478,7 @@
 
 /* Begin PBXFileReference section */
 		02DC315826537919CA284FA8 /* SharedUnifiedSource3-nonARC.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = "SharedUnifiedSource3-nonARC.mm"; sourceTree = "<group>"; };
+		04180EF0FA2CAC2C555E69F6 /* RemoteVideoFrameProxyProperties.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RemoteVideoFrameProxyProperties.cpp; sourceTree = "<group>"; };
 		05937E3C2CB8068658BB75C8 /* SharedUnifiedSource7-nonARC.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = "SharedUnifiedSource7-nonARC.mm"; sourceTree = "<group>"; };
 		0CC2E549D23647C38F980200 /* GPUProcessUnifiedSource11.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = GPUProcessUnifiedSource11.cpp; sourceTree = "<group>"; };
 		10BCA7F6A0A5A3826F5E8154 /* SharedUnifiedSource7.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = SharedUnifiedSource7.cpp; sourceTree = "<group>"; };
@@ -4778,8 +4780,8 @@
 		1C9F4C0129E51D940015819E /* RemoteFaceDetector.messages.in */ = {isa = PBXFileReference; lastKnownFileType = text; path = RemoteFaceDetector.messages.in; sourceTree = "<group>"; };
 		1C9F4C0229E51D9D0015819E /* RemoteTextDetector.messages.in */ = {isa = PBXFileReference; lastKnownFileType = text; path = RemoteTextDetector.messages.in; sourceTree = "<group>"; };
 		1C9F4C0B29E5202B0015819E /* ShapeDetectionIdentifier.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ShapeDetectionIdentifier.h; sourceTree = "<group>"; };
-		1C9F4C0C29E524190015819E /* ShapeDetectionObjectHeap.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ShapeDetectionObjectHeap.cpp; sourceTree = "<group>"; };
-		1C9F4C0D29E524190015819E /* ShapeDetectionObjectHeap.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ShapeDetectionObjectHeap.h; sourceTree = "<group>"; };
+		1C9F4C0C29E524190015819E /* ShapeDetectionFactory.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ShapeDetectionFactory.cpp; sourceTree = "<group>"; };
+		1C9F4C0D29E524190015819E /* ShapeDetectionFactory.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ShapeDetectionFactory.h; sourceTree = "<group>"; };
 		1C9F4C2629E538410015819E /* RemoteBarcodeDetectorProxy.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RemoteBarcodeDetectorProxy.cpp; sourceTree = "<group>"; };
 		1C9F4C2729E538410015819E /* RemoteBarcodeDetectorProxy.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RemoteBarcodeDetectorProxy.h; sourceTree = "<group>"; };
 		1C9F4C2829E5384D0015819E /* RemoteFaceDetectorProxy.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RemoteFaceDetectorProxy.cpp; sourceTree = "<group>"; };
@@ -9390,6 +9392,7 @@
 		F4DF72102B0C324F009A4522 /* WKBaseScrollView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WKBaseScrollView.h; sourceTree = "<group>"; };
 		F4DF72112B0C324F009A4522 /* WKBaseScrollView.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = WKBaseScrollView.mm; sourceTree = "<group>"; };
 		F4E038F72F230567003A8F3A /* WKWebView+SystemTextExtraction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WKWebView+SystemTextExtraction.swift"; path = "$(BUILT_PRODUCTS_DIR)/DerivedSources/WebKit/WKWebView+SystemTextExtraction.swift"; sourceTree = "<group>"; };
+		402E73587C6549B470E4063F /* WKWebView+TextExtractionEnhancements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WKWebView+TextExtractionEnhancements.swift"; path = "$(BUILT_PRODUCTS_DIR)/DerivedSources/WebKit/WKWebView+TextExtractionEnhancements.swift"; sourceTree = "<group>"; };
 		F4E07AC52D84701600322226 /* WKIdentityDocumentPresentmentController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WKIdentityDocumentPresentmentController.h; sourceTree = "<group>"; };
 		F4E08FDA2D84AE0500322226 /* WKIdentityDocumentPresentmentRequest.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WKIdentityDocumentPresentmentRequest.h; sourceTree = "<group>"; };
 		F4E08FDE2D84B55600322226 /* WKIdentityDocumentPresentmentMobileDocumentRequest.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WKIdentityDocumentPresentmentMobileDocumentRequest.h; sourceTree = "<group>"; };
@@ -9878,6 +9881,7 @@
 				F48EC3542B7585A300D1B886 /* WKTextExtractionUtilities.mm */,
 				F4E038F72F230567003A8F3A /* WKWebView+SystemTextExtraction.swift */,
 				073A63D72DC344F40057A3F5 /* WKWebView+TextExtraction.swift */,
+				402E73587C6549B470E4063F /* WKWebView+TextExtractionEnhancements.swift */,
 			);
 			path = TextExtraction;
 			sourceTree = "<group>";
@@ -10814,6 +10818,7 @@
 				07B3B46F23AB2CB300BA5B12 /* RemoteMediaPlayerState.h */,
 				F4A318A7291EFCF600F7A903 /* RemoteMediaPlayerState.serialization.in */,
 				7B5A3DA027A7DC1A006C6F97 /* RemoteVideoFrameIdentifier.h */,
+				04180EF0FA2CAC2C555E69F6 /* RemoteVideoFrameProxyProperties.cpp */,
 				460A4BA12AFEC9CC00240DB8 /* RemoteVideoFrameProxyProperties.h */,
 				460A4BA02AFEC9CC00240DB8 /* RemoteVideoFrameProxyProperties.serialization.in */,
 				FA5C22422DC5710500B13EF3 /* RemoteWebTouchEvent.h */,
@@ -11801,8 +11806,8 @@
 				1C9F4BFE29E51D720015819E /* RemoteTextDetector.cpp */,
 				1C9F4BFF29E51D720015819E /* RemoteTextDetector.h */,
 				1C9F4C0229E51D9D0015819E /* RemoteTextDetector.messages.in */,
-				1C9F4C0C29E524190015819E /* ShapeDetectionObjectHeap.cpp */,
-				1C9F4C0D29E524190015819E /* ShapeDetectionObjectHeap.h */,
+				1C9F4C0C29E524190015819E /* ShapeDetectionFactory.cpp */,
+				1C9F4C0D29E524190015819E /* ShapeDetectionFactory.h */,
 			);
 			path = ShapeDetection;
 			sourceTree = "<group>";
@@ -13818,6 +13823,8 @@
 				489B47702FED6E0100884EE7 /* LibAccessibilitySoftLink.h */,
 				489B47712FED6E0100884EE7 /* LibAccessibilitySoftLink.mm */,
 				2D1087621D2C641B00B85F82 /* LoadParametersCocoa.mm */,
+				FA5AAE992E6A217A00FE693D /* NetworkSoftLink.h */,
+				FA5AAE9A2E6A217A00FE693D /* NetworkSoftLink.mm */,
 				E3E844862F9B1D5100ABD79C /* PathsBlockedForSandboxExtensions.h */,
 				E3E844872F9BAC4E00ABD79C /* PathsBlockedForSandboxExtensions.mm */,
 				442E7BEA27B4581300C69AC1 /* RevealItem.h */,
@@ -15601,8 +15608,6 @@
 				7EC4F0F918E4A945008056AF /* NetworkProcessCocoa.mm */,
 				532159501DBAE6D70054AA3C /* NetworkSessionCocoa.h */,
 				5C20CB9B1BB0DCD200895BB1 /* NetworkSessionCocoa.mm */,
-				FA5AAE992E6A217A00FE693D /* NetworkSoftLink.h */,
-				FA5AAE9A2E6A217A00FE693D /* NetworkSoftLink.mm */,
 				5CD1E0051234567890ABCDEF /* NetworkStorageSessionCocoa.mm */,
 				D2E2FE6D29C8C30D00023E6B /* NetworkTaskCocoa.h */,
 				D2E2FE6F29C8C4F900023E6B /* NetworkTaskCocoa.mm */,
@@ -23131,6 +23136,7 @@
 				2A5CE0E92FDC931D00BA4244 /* WKWebView+RefreshControl.swift in Sources */,
 				F4E038F82F230571003A8F3A /* WKWebView+SystemTextExtraction.swift in Sources */,
 				075369492DC589E1006446F8 /* WKWebView+TextExtraction.swift in Sources */,
+				C47A3759522EE2309E1A7AF9 /* WKWebView+TextExtractionEnhancements.swift in Sources */,
 				079A4DA32D72CDB400CA387F /* WKWebViewConfiguration+Extras.swift in Sources */,
 				0708B49430413DF90014BF6C /* WTFExpected+Extras.swift in Sources */,
 				C14D306924B79BE000480387 /* XPCEndpoint.mm in Sources */,

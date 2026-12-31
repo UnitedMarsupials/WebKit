@@ -33,6 +33,29 @@
 
 namespace WebCore {
 
+enum class FontSynthesis : uint8_t {
+    No,
+    IfNoAxis,
+    Yes,
+};
+
+struct FontSynthesisValues {
+    FontSynthesis bold { FontSynthesis::No };
+    FontSynthesis italic { FontSynthesis::No };
+
+    bool operator==(const FontSynthesisValues&) const = default;
+};
+
+inline void add(Hasher& hasher, const FontSynthesisValues& values)
+{
+    add(hasher, values.bold, values.italic);
+}
+
+inline bool shouldSynthesize(FontSynthesis synthesis, bool hasVariationAxis)
+{
+    return synthesis == FontSynthesis::Yes || (synthesis == FontSynthesis::IfNoAxis && !hasVariationAxis);
+}
+
 class FontCreationContextRareData : public RefCounted<FontCreationContextRareData> {
 public:
     static Ref<FontCreationContextRareData> create(FontFeatureSettings&& features, const FontPaletteValues& fontPaletteValues, float sizeAdjust, const FontMetricsOverrides& metricsOverrides)
@@ -87,11 +110,18 @@ class FontCreationContext {
 public:
     FontCreationContext() = default;
 
-    FontCreationContext(FontFeatureSettings&& features, const FontSelectionSpecifiedCapabilities& fontFaceCapabilities, const FontPaletteValues& fontPaletteValues, float sizeAdjust, const FontMetricsOverrides& metricsOverrides = { })
-        : m_fontFaceCapabilities(fontFaceCapabilities)
+    FontCreationContext(FontFeatureSettings&& features, const FontAxisValues& axisValues, FontSynthesisValues synthesisValues, const FontPaletteValues& fontPaletteValues, float sizeAdjust, const FontMetricsOverrides& metricsOverrides = { })
+        : m_axisValues(axisValues)
+        , m_synthesisValues(synthesisValues)
     {
         if (!features.isEmpty() || fontPaletteValues || sizeAdjust != 1.0 || !metricsOverrides.isNormal())
             m_rareData = FontCreationContextRareData::create(WTF::move(features), fontPaletteValues, sizeAdjust, metricsOverrides);
+    }
+
+    FontCreationContext(FontFeatureSettings&& features, const FontPaletteValues& fontPaletteValues)
+    {
+        if (!features.isEmpty() || fontPaletteValues)
+            m_rareData = FontCreationContextRareData::create(WTF::move(features), fontPaletteValues, 1.0, { });
     }
 
     const FontFeatureSettings* features() const
@@ -109,10 +139,12 @@ public:
         return m_rareData ? m_rareData->metricsOverrides() : FontMetricsOverrides { };
     }
 
-    const FontSelectionSpecifiedCapabilities& fontFaceCapabilities() const LIFETIME_BOUND
+    const std::optional<FontAxisValues>& axisValues() const LIFETIME_BOUND
     {
-        return m_fontFaceCapabilities;
+        return m_axisValues;
     }
+
+    FontSynthesisValues synthesisValues() const { return m_synthesisValues; }
 
     const FontPaletteValues* fontPaletteValues() const
     {
@@ -121,12 +153,14 @@ public:
 
     bool operator==(const FontCreationContext& other) const
     {
-        return m_fontFaceCapabilities == other.m_fontFaceCapabilities
+        return m_axisValues == other.m_axisValues
+            && m_synthesisValues == other.m_synthesisValues
             && arePointingToEqualData(m_rareData, other.m_rareData);
     }
 
 private:
-    FontSelectionSpecifiedCapabilities m_fontFaceCapabilities;
+    std::optional<FontAxisValues> m_axisValues;
+    FontSynthesisValues m_synthesisValues;
     RefPtr<FontCreationContextRareData> m_rareData;
 };
 
@@ -134,7 +168,8 @@ inline void add(Hasher& hasher, const FontCreationContext& fontCreationContext)
 {
     if (fontCreationContext.features())
         add(hasher, *fontCreationContext.features());
-    add(hasher, fontCreationContext.fontFaceCapabilities());
+    add(hasher, fontCreationContext.axisValues());
+    add(hasher, fontCreationContext.synthesisValues());
     if (fontCreationContext.fontPaletteValues())
         add(hasher, *fontCreationContext.fontPaletteValues());
     if (fontCreationContext.sizeAdjust())

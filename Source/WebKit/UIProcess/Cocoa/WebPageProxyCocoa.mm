@@ -2032,6 +2032,15 @@ void WebPageProxy::storeDestinationCompletionHandlerForAnimationID(const WTF::UU
 }
 #endif
 
+size_t WebPageProxy::textAnimationIndicatorCountForTesting() const
+{
+    size_t count = internals().textIndicatorForAnimationID.size();
+#if ENABLE(WRITING_TOOLS_TEXT_EFFECTS)
+    count += internals().decorationIndicatorForAnimationID.size();
+#endif
+    return count;
+}
+
 void WebPageProxy::getTextIndicatorForID(const WTF::UUID& uuid, CompletionHandler<void(RefPtr<WebCore::TextIndicator>&&)>&& completionHandler)
 {
     if (!hasRunningProcess()) {
@@ -2040,14 +2049,7 @@ void WebPageProxy::getTextIndicatorForID(const WTF::UUID& uuid, CompletionHandle
     }
 
     RefPtr textIndicator = internals().textIndicatorForAnimationID.get(uuid);
-
-    if (textIndicator) {
-        completionHandler(WTF::move(textIndicator));
-        return;
-    }
-
-    // FIXME: This shouldn't be reached/called anymore. Verify and remove.
-    protect(legacyMainFrameProcess())->sendWithAsyncReply(Messages::WebPage::CreateTextIndicatorForTextAnimationID(uuid), WTF::move(completionHandler), webPageIDInMainFrameProcess());
+    completionHandler(WTF::move(textIndicator));
 }
 
 void WebPageProxy::updateUnderlyingTextVisibilityForTextAnimationID(const WTF::UUID& uuid, bool visible, CompletionHandler<void()>&& completionHandler)

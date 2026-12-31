@@ -1386,7 +1386,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     editing/EditingInlines.h
     editing/EditingStyle.h
     editing/Editor.h
-    editing/EditorDeleteAction.h
     editing/EditorInsertAction.h
     editing/EditorInternalCommand.h
     editing/FindOptions.h
@@ -1866,6 +1865,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/images/ImageDrawDescriptorTypes.h
     loader/images/ImageObserver.h
     loader/images/ImageRenditionOptions.h
+    loader/images/ParsedImageURL.h
 
     loader/images/bitmap/BitmapImage.h
     loader/images/bitmap/ImageSource.h
@@ -2457,7 +2457,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/FontDescription.h
     platform/graphics/FontDescriptionKey.h
     platform/graphics/FontFamilySpecificationNull.h
-    platform/graphics/FontFeatureResolution.h
     platform/graphics/FontGenericFamilies.h
     platform/graphics/FontMetrics.h
     platform/graphics/FontMetricsOverrides.h
@@ -2748,6 +2747,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     platform/graphics/opentype/OpenTypeVerticalData.h
 
+    platform/graphics/re/DynamicContentScalingCommandsContext.h
     platform/graphics/re/DynamicContentScalingResourceCache.h
     platform/graphics/re/DynamicContentScalingTypes.h
 
@@ -3061,7 +3061,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     rendering/svg/legacy/LegacyRenderSVGModelObject.h
 
-    rendering/text/ComplexTextController.h
+    rendering/text/ComplexTextBuilder.h
     rendering/text/ControlCharacterDisplay.h
     rendering/text/FontCascade.h
     rendering/text/FontCascadeCache.h
@@ -3077,7 +3077,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/text/TextExpansion.h
     rendering/text/TextMeasurementCache.h
     rendering/text/TextRun.h
-    rendering/text/WidthIterator.h
 
     storage/Storage.h
     storage/StorageArea.h
@@ -3314,11 +3313,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/images/kinds/StyleImageClient.h
     style/values/images/kinds/StyleImageClientSet.h
 
+    style/values/inline/StyleBaselineShift.h
     style/values/inline/StyleLineFitEdge.h
     style/values/inline/StyleLineHeight.h
     style/values/inline/StyleTextBoxEdge.h
     style/values/inline/StyleTextEdge.h
-    style/values/inline/StyleVerticalAlign.h
     style/values/inline/StyleWebKitInitialLetter.h
 
     style/values/line-grid/StyleWebKitLineGrid.h
@@ -3457,7 +3456,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     style/values/speech/StyleSpeakAs.h
 
-    style/values/svg/StyleSVGBaselineShift.h
     style/values/svg/StyleSVGCenterCoordinateComponent.h
     style/values/svg/StyleSVGCoordinateComponent.h
     style/values/svg/StyleSVGGlyphOrientationVertical.h

@@ -1760,7 +1760,8 @@ static inline void extractRecursive(Node& node, Item& parentItem, TraversalConte
             idAttribute = WTF::move(idValue);
 
         if (auto classValue = element->attributeWithoutSynchronization(HTMLNames::classAttr); !classValue.isEmpty()) {
-            for (auto className : StringView { classValue }.split(' ')) {
+            auto classValueWithSimplifiedWhitespace = classValue.string().simplifyWhiteSpace(isASCIIWhitespace);
+            for (auto className : StringView { classValueWithSimplifiedWhitespace }.split(' ')) {
                 if (!isCandidateClassOrId(className))
                     continue;
                 classNames.append(className.toString());
@@ -1791,7 +1792,7 @@ static inline void extractRecursive(Node& node, Item& parentItem, TraversalConte
             HTMLNames::aria_valuetextAttr.get(),
         };
         for (auto& attributeName : attributesToExtract) {
-            if (auto value = element->attributeWithoutSynchronization(attributeName); !value.isEmpty())
+            if (auto value = element->attributeWithoutSynchronization(attributeName).string().trim(isASCIIWhitespace); !value.isEmpty())
                 ariaAttributes.set(attributeName.toString(), WTF::move(value));
         }
         role = element->attributeWithoutSynchronization(HTMLNames::roleAttr);

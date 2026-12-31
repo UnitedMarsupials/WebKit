@@ -1178,9 +1178,9 @@ GraphicsContext* CanvasRenderingContext2DBase::effectiveDrawingContextSync()
     return context;
 }
 
-void CanvasRenderingContext2DBase::setTargetSwitcherForDraw(RefPtr<CanvasLayerContextSwitcher>&& targetSwitcher)
+RefPtr<CanvasLayerContextSwitcher> CanvasRenderingContext2DBase::setTargetSwitcherForDraw(RefPtr<CanvasLayerContextSwitcher>&& targetSwitcher)
 {
-    m_stateStack.last().targetSwitcher = WTF::move(targetSwitcher);
+    return std::exchange(m_stateStack.last().targetSwitcher, WTF::move(targetSwitcher));
 }
 
 void CanvasRenderingContext2DBase::setGlobalAlpha(double alpha)
@@ -1915,7 +1915,7 @@ static ConcreteObjectSize imageElementSize(auto& element, FloatSize outputBitmap
 
     // Source rectangles are in image pixels, destination rectangles in CSS pixels.
     auto density = applyImageDevicePixelRatio == ApplyImageDevicePixelRatio::Yes ? element.currentPixelDensity() : 1;
-    return CanvasDrawImageSizing { outputBitmapSize, density }.resolve(image->naturalDimensions(element.renditionOptionsForSourceImage(), element.orientationForSourceImage()));
+    return CanvasDrawImageSizing { outputBitmapSize }.resolve(image->naturalDimensions(element.renditionOptionsForSourceImage(), element.orientationForSourceImage()).densityCorrected(density));
 }
 
 static ConcreteObjectSize size(HTMLImageElement& element, FloatSize outputBitmapSize, ApplyImageDevicePixelRatio applyImageDevicePixelRatio = ApplyImageDevicePixelRatio::No)
@@ -3642,12 +3642,12 @@ void CanvasRenderingContext2DBase::drawTextUnchecked(const TextRun& textRun, dou
 
     // The slop built in to this mask rect matches the heuristic used in FontCGWin.cpp for GDI text.
     FloatRect textRect = [&] () {
-        const auto& fontMetrics = fontProxy->metricsOfPrimaryFont();
+        CheckedRef fontMetrics = fontProxy->metricsOfPrimaryFont();
         return FloatRect(
-            location.x() - fontMetrics.intHeight() / 2,
-            location.y() - fontMetrics.intAscent() - fontMetrics.intLineGap(),
-            width + fontMetrics.intHeight(),
-            fontMetrics.intLineSpacing()
+            location.x() - fontMetrics->intHeight() / 2,
+            location.y() - fontMetrics->intAscent() - fontMetrics->intLineGap(),
+            width + fontMetrics->intHeight(),
+            fontMetrics->intLineSpacing()
         );
     }();
     if (!fill)
@@ -3813,9 +3813,9 @@ void CanvasRenderingContext2DBase::drawTextUnchecked(const TextRun& textRun, dou
 
 static std::pair<float, float> emHeightAscentAndDescent(const FontCascade& font)
 {
-    auto& fontMetrics = font.metricsOfPrimaryFont();
-    auto ascent = fontMetrics.ascent();
-    auto height = ascent + fontMetrics.descent();
+    CheckedRef fontMetrics = font.metricsOfPrimaryFont();
+    auto ascent = fontMetrics->ascent();
+    auto height = ascent + fontMetrics->descent();
     auto emHeight = font.fontDescription().computedSize();
     auto emHeightAscent = height > 0 ? emHeight * ascent / height : emHeight;
     return { emHeightAscent, emHeight - emHeightAscent };
@@ -3838,12 +3838,12 @@ Ref<TextMetrics> CanvasRenderingContext2DBase::measureTextInternal(const TextRun
     auto [emHeightAscent, emHeightDescent] = emHeightAscentAndDescent(fontProxy->fontCascade());
 
     // Bind the primary font's metrics only after width() has run, since it can rebuild the font cache.
-    auto& fontMetrics = fontProxy->metricsOfPrimaryFont();
+    CheckedRef fontMetrics = fontProxy->metricsOfPrimaryFont();
 
     metrics->setActualBoundingBoxAscent(glyphOverflow.top - offset.y());
     metrics->setActualBoundingBoxDescent(glyphOverflow.bottom + offset.y());
-    metrics->setFontBoundingBoxAscent(fontMetrics.intAscent() - offset.y());
-    metrics->setFontBoundingBoxDescent(fontMetrics.intDescent() + offset.y());
+    metrics->setFontBoundingBoxAscent(fontMetrics->intAscent() - offset.y());
+    metrics->setFontBoundingBoxDescent(fontMetrics->intDescent() + offset.y());
     metrics->setEmHeightAscent(emHeightAscent - offset.y());
     metrics->setEmHeightDescent(emHeightDescent + offset.y());
     metrics->setHangingBaseline(emHeightAscent - offset.y());

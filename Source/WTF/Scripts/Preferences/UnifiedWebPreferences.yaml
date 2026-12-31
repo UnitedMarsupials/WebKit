@@ -1013,6 +1013,7 @@ CSSConstrainedDynamicRangeLimitEnabled:
 
 CSSContentReplacementForBeforeAfterEnabled:
   type: bool
+  webcoreOnChange: renderTreeSettingChanged
   category: css
   status: internal
   humanReadableName: "CSS content replacement on ::before/::after"
@@ -2696,6 +2697,7 @@ FasterClicksEnabled:
   excludeFrom: [ WebKitLegacy, WebCore ]
   defaultValue: true
 
+# Don't enable until rdar://195901465, rdar://193206995, rdar://193748456, and rdar://193751342 are resolved.
 FetchLaterAPIEnabled:
   type: bool
   status: testable
@@ -2704,6 +2706,7 @@ FetchLaterAPIEnabled:
   humanReadableDescription: "Enable the fetchLater() deferred fetch API"
   defaultValue: false
   securityOverridableValues: [ false ]
+  sharedPreferenceForWebProcess: true
 
 FetchUploadStreamsEnabled:
   type: bool

@@ -46,6 +46,7 @@
 #include "RenderDescendantIterator.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderImage.h"
+#include "RenderListMarkerImage.h"
 #include "RenderMenuList.h"
 #include "RenderMultiColumnFlow.h"
 #include "RenderMultiColumnSet.h"
@@ -58,7 +59,6 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleContent.h"
-#include "StyleListStyleImageSizing.h"
 #include "StyleListStyleType.h"
 #include "TextUtil.h"
 #include "UnicodeBidi.h"
@@ -414,28 +414,18 @@ void RenderListItem::updateValue()
     }
 }
 
-static RenderImage* imageForMarker(const RenderBlockFlow& marker)
+static RenderListMarkerImage* imageForMarker(const RenderBlockFlow& marker)
 {
     ASSERT(marker.isOutsideListMarker());
     if (listMarkerUsesContentProperty(marker.style(), marker.pageSettings()) || !listMarkerImage(protect(marker.style())))
         return nullptr;
-    return dynamicDowncast<RenderImage>(marker.firstChild());
+    return dynamicDowncast<RenderListMarkerImage>(marker.firstChild());
 }
 
-RenderImage* RenderListItem::markerImage() const
+RenderListMarkerImage* RenderListItem::markerImage() const
 {
     CheckedPtr marker = outsideMarker();
     return marker ? imageForMarker(*marker) : nullptr;
-}
-
-LayoutSize RenderListItem::markerImageSize(const Style::Image& image) const
-{
-    CheckedPtr marker = outsideMarker();
-    if (!marker)
-        return { };
-    // FIXME: The spec says this should be 1em - https://drafts.csswg.org/css-lists-3/#valdef-list-style-image-image
-    LayoutUnit bulletWidth = protect(marker->style())->metricsOfPrimaryFont().intAscent() / 2_lu;
-    return marker->calculateImageIntrinsicDimensions(image, Style::ListStyleImageSizing { bulletWidth }, ScaleByUsedZoom::Yes);
 }
 
 void RenderListItem::updateMarkerContent()
@@ -444,21 +434,6 @@ void RenderListItem::updateMarkerContent()
         // css-lists-3 §3.3: with a non-normal `content` the marker's contents are the author's, not ours to fill in.
         if (listMarkerUsesContentProperty(markerBox->style(), pageSettings()))
             return;
-
-        if (CheckedPtr imageRenderer = markerImage()) {
-            RefPtr image = listMarkerImage(protect(markerBox->style()));
-            auto imageSize = markerImageSize(*image);
-            auto usedZoom = imageRenderer->style().usedZoomForLength();
-            auto logicalWidth = Style::PreferredSize { Style::PreferredSize::Fixed { imageSize.width() / usedZoom.value } };
-            auto logicalHeight = Style::PreferredSize { Style::PreferredSize::Fixed { imageSize.height() / usedZoom.value } };
-            if (imageRenderer->style().width() == logicalWidth && imageRenderer->style().height() == logicalHeight)
-                return;
-            CheckedRef imageStyle = imageRenderer->mutableStyle();
-            imageStyle->setWidth(WTF::move(logicalWidth));
-            imageStyle->setHeight(WTF::move(logicalHeight));
-            imageRenderer->setNeedsLayout();
-            return;
-        }
 
         // The marker text is only known here (counter values resolve at layout), while the renderer holding it was
         // created from style. Push the text down so the inline formatting context has something to lay out.
@@ -502,9 +477,9 @@ void RenderListItem::updateMarkerContent()
     // letter-spacing leave it be. TextBoxPainter draws it at a size the font metrics give it rather than at the counter
     // style character's, so the room after it is measured from that same size (see Layout::TextUtil::width).
     textRenderer->setText(textContent.textWithoutSuffix().toString());
-    auto& fontMetrics = markerStyle->metricsOfPrimaryFont();
-    auto glyphWidth = LayoutUnit { std::floor(Layout::InlineTextBox::listBulletSize(fontMetrics.intAscent())) + 2 };
-    setListMarkerInlineMargins(protect(marker->mutableStyle()), writingMode(), -1_lu, fontMetrics.intAscent() - glyphWidth + 1);
+    CheckedRef fontMetrics = markerStyle->metricsOfPrimaryFont();
+    auto glyphWidth = LayoutUnit { std::floor(Layout::InlineTextBox::listBulletSize(fontMetrics->intAscent())) + 2 };
+    setListMarkerInlineMargins(protect(marker->mutableStyle()), writingMode(), -1_lu, fontMetrics->intAscent() - glyphWidth + 1);
 }
 
 void RenderListItem::updateValueAndMarkerContent()
@@ -553,9 +528,6 @@ void RenderListItem::imageChanged(const Style::Image& changedImage, const IntRec
             if (element)
                 element->invalidateStyleAndRenderersForSubtree();
             marker->setNeedsLayoutAndInvalidateContentLogicalWidths();
-        } else if (CheckedPtr imageRenderer = markerImage(); imageRenderer && imageRenderer->borderBoxSize() != markerImageSize(*image)) {
-            updateMarkerContent();
-            marker->setNeedsLayoutAndInvalidateContentLogicalWidths();
         } else
             marker->repaint();
     }
@@ -588,14 +560,14 @@ static std::pair<float, float> layoutBoundsForMarkerText(const Style::ComputedSt
 {
     // FIXME: This should be part of InlineBoxBuilder (webkit.org/b/294342)
     // This is essentially what we do in LineBoxBuilder::enclosingAscentDescentWithFallbackFonts.
-    auto ascentAndDescent = [&](auto& fontMetrics) {
+    auto ascentAndDescent = [&](const FontMetrics& fontMetrics) {
         auto ascent = fontMetrics.ascent();
         auto descent = fontMetrics.descent();
         auto halfLeading = (fontMetrics.lineSpacing() - (ascent + descent)) / 2.f;
         return std::pair<float, float> { ascent + halfLeading, descent + halfLeading };
     };
-    auto& metricsOfPrimaryFont = style.metricsOfPrimaryFont();
-    auto primaryFontHeight = metricsOfPrimaryFont.height();
+    CheckedRef metricsOfPrimaryFont = style.metricsOfPrimaryFont();
+    auto primaryFontHeight = metricsOfPrimaryFont->height();
 
     if (style.textAutosizingAdjustedLineHeight().isNormal()) {
         auto maxAscentAndDescent = ascentAndDescent(metricsOfPrimaryFont);

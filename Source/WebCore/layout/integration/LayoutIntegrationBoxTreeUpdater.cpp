@@ -30,6 +30,8 @@
 #include "FontCascadeInlines.h"
 #include "FontSelector.h"
 #include "FormattingContextBoxIterator.h"
+#include "HTMLButtonElement.h"
+#include "HTMLInputElement.h"
 #include "LayoutElementBox.h"
 #include "RenderBlock.h"
 #include "RenderBlockFlow.h"
@@ -135,7 +137,7 @@ static std::unique_ptr<Layout::InlineTextBox::CombinedText> computeCombinedText(
         glyphOverflow.left = glyphOverflow.top = glyphOverflow.right = glyphOverflow.bottom = 0;
         if (content.length() == 1 && content[0] == space)
             return font.widthOfSpaceString();
-        auto run = RenderBlock::constructTextRun(content, style);
+        auto run = Layout::TextUtil::textRunForMeasuring(content, style);
         run.setCharacterScanForCodePath(!textRenderer.canUseSimpleFontCodePath());
         return font.width(run, &glyphOverflow);
     };
@@ -198,7 +200,7 @@ void updateContent(RenderText& textRenderer)
     CheckedRef style = textRenderer.style();
     auto content = textRenderer.text();
     if (style->textSecurity() != TextSecurity::None)
-        content = RenderBlock::updateSecurityDiscCharacters(style, WTF::move(content));
+        content = Layout::TextUtil::updateSecurityDiscCharacters(style, WTF::move(content));
 
     using ContentCharacteristic = Layout::InlineTextBox::ContentCharacteristic;
     auto contentCharacteristics = EnumSet<ContentCharacteristic> { };
@@ -242,7 +244,21 @@ Layout::Box::ElementAttributes elementAttributes(const RenderObject& renderer)
             return Layout::Box::NodeType::InlineBox;
         return Layout::Box::NodeType::GenericElement;
     }();
-    return { nodeType, renderer.isAnonymous() ? Layout::Box::IsAnonymous::Yes : Layout::Box::IsAnonymous::No };
+    auto formControlKind = [&] {
+        if (RefPtr button = dynamicDowncast<HTMLButtonElement>(renderer.node()))
+            return button->isExplicitlySetSubmitButton() ? Layout::Box::FormControlKind::SubmitButton : Layout::Box::FormControlKind::None;
+        RefPtr input = dynamicDowncast<HTMLInputElement>(renderer.node());
+        if (!input)
+            return Layout::Box::FormControlKind::None;
+        if (input->isSubmitButton())
+            return Layout::Box::FormControlKind::SubmitButton;
+        if (input->isDateField() || input->isDateTimeLocalField() || input->isMonthField() || input->isTimeField() || input->isWeekField())
+            return Layout::Box::FormControlKind::DateOrTimeInput;
+        if (input->isTextField() && !input->isSearchField())
+            return Layout::Box::FormControlKind::TextField;
+        return Layout::Box::FormControlKind::None;
+    }();
+    return { nodeType, renderer.isAnonymous() ? Layout::Box::IsAnonymous::Yes : Layout::Box::IsAnonymous::No, formControlKind };
 }
 
 void updateFirstLineStyleState(RenderElement& renderer)

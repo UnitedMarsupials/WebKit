@@ -1,7 +1,3 @@
-animation/BlendingKeyframes.cpp
-animation/KeyframeEffect.cpp
-animation/KeyframeInterpolation.cpp
-animation/ViewTimelineInsetValue.cpp
 bindings/js/IDBBindingUtilities.cpp
 bindings/js/JSCustomElementInterface.cpp
 bindings/js/JSIDBRequestCustom.cpp
@@ -204,7 +200,6 @@ rendering/paint/TextDecorationPainter.cpp
 rendering/shapes/BoxLayoutShape.cpp
 rendering/shapes/PathLayoutShape.cpp
 rendering/svg/SVGPathFromElement.cpp
-rendering/text/ComplexTextController.cpp
 style/PropertyCascade.cpp
 style/RuleSetBuilder.cpp
 style/StyleDocumentScope.cpp

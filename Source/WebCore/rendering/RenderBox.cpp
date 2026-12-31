@@ -786,7 +786,7 @@ IntRect absoluteInteractionBounds(const RenderObject& renderer)
 #if ENABLE(CSS_TAP_HIGHLIGHT_COLOR)
 Color tapHighlightColor(const RenderObject& renderer)
 {
-    return renderer.style().tapHighlightColorResolvingCurrentColor();
+    return protect(renderer.style())->tapHighlightColorResolvingCurrentColor();
 }
 #endif
 
@@ -2694,22 +2694,34 @@ bool RenderBox::sizesLogicalWidthToFitContent() const
         return true;
 
     // Button, input, select, textarea, and legend treat width value of 'auto' as 'intrinsic' unless it's in a
-    // stretching column flexbox.
+    // stretching column flexbox, or they are block-level boxes whose justify-self resolves to stretch.
     // FIXME: Think about block-flow here.
     // https://bugs.webkit.org/show_bug.cgi?id=46473
-    auto isIntrinsicWidthElement = [&] {
+    // https://drafts.csswg.org/css-align-3/#valdef-justify-self-stretch
+    auto shrinkWrapsAsFormControl = [&] {
         switch (elementName()) {
         case ElementName::HTML_button:
         case ElementName::HTML_input:
         case ElementName::HTML_legend:
         case ElementName::HTML_select:
         case ElementName::HTML_textarea:
-            return true;
+            break;
         default:
             return false;
         }
+
+        // style() returns a member of the containing block, which outlives this call.
+        SUPPRESS_UNCHECKED_LOCAL auto& containerStyle = containingBlock()->style();
+
+        if (!style.justifySelf().resolve(&containerStyle).isStretch())
+            return true;
+
+        auto containerWritingMode = containerStyle.writingMode();
+        auto hasAutoInlineMargin = style.marginStart(containerWritingMode).isAuto() || style.marginEnd(containerWritingMode).isAuto();
+        return hasAutoInlineMargin;
     };
-    if (logicalWidth.isAuto() && !isStretchingColumnFlexItem() && isIntrinsicWidthElement())
+
+    if (logicalWidth.isAuto() && !isStretchingColumnFlexItem() && shrinkWrapsAsFormControl())
         return true;
 
     if (isHorizontalWritingMode() != containingBlock()->isHorizontalWritingMode())
@@ -3572,8 +3584,8 @@ std::optional<LayoutUnit> RenderBox::computePercentageLogicalHeight(const Style:
     if (style().hasUsedAppearance()) {
         // CSS Sizing 3: an unresolvable percentage behaves as auto.
         // CSS UI 4: widgets are laid out like replaced elements, so auto means intrinsic size.
-        if (auto intrinsicHeight = intrinsicLogicalHeight())
-            return intrinsicHeight;
+        if (auto naturalHeight = naturalLogicalHeightWithDefaultObjectSizeFallback())
+            return naturalHeight;
     }
     return { };
 }
@@ -4931,7 +4943,7 @@ static inline bool shouldComputeLogicalWidthFromAspectRatioAndInsets(const Rende
         return false;
     }
     // When both left and right are set, the out-of-flow positioned box is horizontally constrained and aspect ratio for the logical width is not applicable.
-    auto hasConstrainedWidth = style->insetsConstrainLogicalWidth() || renderer.intrinsicLogicalWidth();
+    auto hasConstrainedWidth = style->insetsConstrainLogicalWidth() || renderer.naturalLogicalWidthWithDefaultObjectSizeFallback();
     if (hasConstrainedWidth)
         return false;
 
@@ -5214,9 +5226,9 @@ LayoutBoxExtent RenderBox::scrollPaddingForViewportRect(const LayoutRect& viewpo
     return Style::extentForRect(style().scrollPaddingBox(), viewportRect, style().usedZoomForLength());
 }
 
-LayoutUnit RenderBox::intrinsicLogicalWidth() const
+LayoutUnit RenderBox::naturalLogicalWidthWithDefaultObjectSizeFallback() const
 {
-    return writingMode().isHorizontal() ? intrinsicSize().width() : intrinsicSize().height();
+    return writingMode().isHorizontal() ? naturalSizeWithDefaultObjectSizeFallback().width() : naturalSizeWithDefaultObjectSizeFallback().height();
 }
 
 bool RenderBox::shouldIgnoreLogicalMinMaxHeightSizes() const

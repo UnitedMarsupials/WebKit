@@ -2312,7 +2312,6 @@ public:
     bool writingToolsAvailable() const { return m_writingToolsAvailable; }
     void setWritingToolsAvailable(bool);
 
-    void createTextIndicatorForTextAnimationID(const WTF::UUID&, CompletionHandler<void(RefPtr<WebCore::TextIndicator>&&)>&&);
 
     void didEndPartialIntelligenceTextAnimation();
 #endif
@@ -3103,7 +3102,7 @@ private:
     SingleThreadWeakHashSet<PluginView> m_pluginViews;
 #endif
 #if ENABLE(PDF_HUD)
-    HashMap<PDFPluginIdentifier, WeakPtr<PDFPluginBase>> m_pdfPlugInsWithHUD;
+    HashMap<PDFPluginIdentifier, ThreadSafeWeakPtr<PDFPluginBase>> m_pdfPlugInsWithHUD;
 #endif
 #if PLATFORM(MAC)
     HashSet<WebCore::FrameIdentifier> m_frameInspectorHighlightsNeedingUpdate;
@@ -3111,7 +3110,7 @@ private:
     HashMap<WebCore::FrameIdentifier, UniqueRef<WebCore::InspectorOverlay::Highlight>> m_frameInspectorHighlights;
 #endif
 #if ENABLE(PDF_PAGE_NUMBER_INDICATOR)
-    std::pair<Markable<PDFPluginIdentifier>, WeakPtr<PDFPluginBase>> m_pdfPlugInWithPageNumberIndicator;
+    std::pair<Markable<PDFPluginIdentifier>, ThreadSafeWeakPtr<PDFPluginBase>> m_pdfPlugInWithPageNumberIndicator;
 #endif
 
     WTF::Function<void()> m_selectionChangedHandler;

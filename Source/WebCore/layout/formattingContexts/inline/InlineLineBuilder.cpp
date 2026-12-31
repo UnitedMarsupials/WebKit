@@ -26,7 +26,6 @@
 #include "config.h"
 #include "InlineLineBuilder.h"
 
-#include "ComplexTextController.h"
 #include "InlineContentAligner.h"
 #include "InlineFormattingContext.h"
 #include "InlineFormattingUtils.h"
@@ -998,19 +997,15 @@ void LineBuilder::applyShapingOnRunRange(LineCandidate& lineCandidate, std::pair
 
     ASSERT(!textContent.isEmpty());
     CheckedRef style = isFirstFormattedLineCandidate() ? runs[range.first].inlineItem.firstLineStyle() : runs[range.first].inlineItem.style();
-    auto textRun = TextRun { textContent, {
-        .direction = TextDirection::RTL,
-        .directionalOverride = style->rtlOrdering() == Order::Visual,
-        .spacing = { .xPos = m_lineLogicalRect.left() },
-    } };
-    auto glyphAdvances = ComplexTextController::glyphAdvancesForTextRun(style->fontCascade(), textRun);
+    auto textRun = TextUtil::textRunForShapingAcrossInlineBoxes(textContent, style);
+    auto glyphAdvancesByCharacter = style->fontCascade().glyphAdvancesByCharacter(textRun);
 
-    if (glyphAdvances.size() != textRun.length()) {
+    if (glyphAdvancesByCharacter.size() != textRun.length()) {
         ASSERT_NOT_REACHED();
         return;
     }
 
-    size_t glyphIndex = 0;
+    size_t characterIndex = 0;
     auto shapedContentWidth = InlineLayoutUnit { };
     for (auto index = range.first; index <= range.second; ++index) {
         auto& run = runs[index];
@@ -1021,8 +1016,8 @@ void LineBuilder::applyShapingOnRunRange(LineCandidate& lineCandidate, std::pair
         }
         auto runWidth = InlineLayoutUnit { };
         for (size_t i = 0; i < inlineTextItem->length(); ++i) {
-            runWidth += std::max(0.f, glyphAdvances[glyphIndex]);
-            ++glyphIndex;
+            runWidth += std::max(0.f, glyphAdvancesByCharacter[characterIndex]);
+            ++characterIndex;
         }
         run.adjustContentWidth(runWidth);
         shapedContentWidth += runWidth;

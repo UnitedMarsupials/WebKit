@@ -123,8 +123,18 @@ static RefPtr<SVGSVGElement> embeddedSVGElement(const RenderWidget& renderer)
 NaturalDimensions RenderEmbeddedObject::zoomedNaturalDimensions() const
 {
     if (RefPtr element = embeddedSVGElement(*this))
-        return element->naturalDimensions().zoomed(style().usedZoom());
+        return element->naturalDimensionsInCurrentView().zoomed(style().usedZoom());
     return RenderWidget::zoomedNaturalDimensions();
+}
+
+bool RenderEmbeddedObject::isSizedByNaturalDimensions() const
+{
+    return embeddedSVGElement(*this);
+}
+
+bool RenderEmbeddedObject::hasNaturalAspectRatio() const
+{
+    return isSizedByNaturalDimensions() && !preferredAspectRatioAsSize().isEmpty();
 }
 
 ScrollableArea* RenderEmbeddedObject::scrollableArea() const
@@ -279,9 +289,9 @@ void RenderEmbeddedObject::paintReplaced(PaintInfo& paintInfo, const LayoutPoint
     context.setStrokeThickness(2);
     context.strokePath(strokePath);
 
-    const FontMetrics& fontMetrics = font.metricsOfPrimaryFont();
+    CheckedRef fontMetrics = font.metricsOfPrimaryFont();
     float labelX = roundf(replacementTextRect.location().x() + replacementTextRoundedRectLeftTextMargin);
-    float labelY = roundf(replacementTextRect.location().y() + (replacementTextRect.size().height() - fontMetrics.intHeight()) / 2 + fontMetrics.intAscent() + replacementTextRoundedRectTopTextMargin);
+    float labelY = roundf(replacementTextRect.location().y() + (replacementTextRect.size().height() - fontMetrics->intHeight()) / 2 + fontMetrics->intAscent() + replacementTextRoundedRectTopTextMargin);
     context.setFillColor(replacementTextColor);
     GlyphPainter::drawBidiText(context, font, run, FloatPoint(labelX, labelY));
 

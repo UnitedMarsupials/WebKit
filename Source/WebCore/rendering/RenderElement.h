@@ -23,6 +23,7 @@
 #pragma once
 
 #include <WebCore/BoxExtents.h>
+#include <WebCore/Color.h>
 #include <WebCore/HitTestRequest.h>
 #include <WebCore/LayoutElementBox.h>
 #include <WebCore/RenderObject.h>
@@ -60,6 +61,26 @@ class ComputedStyle;
 class Image;
 struct Content;
 }
+
+// Values of form controls that the theme draws on a renderer without its own renderer class.
+struct RenderElementFormControlValues {
+    WTF_MAKE_STRUCT_TZONE_ALLOCATED(RenderElementFormControlValues);
+
+    struct Switch {
+        bool isVisuallyOn { false };
+        bool isHeld { false };
+        float visuallyOnProgress { 1 };
+        float heldProgress { 1 };
+
+        bool operator==(const Switch&) const = default;
+    };
+    struct ColorWell {
+        Color color;
+
+        bool operator==(const ColorWell&) const = default;
+    };
+    Variant<Switch, ColorWell> values;
+};
 
 class RenderElement : public RenderObject, private Layout::ElementBox {
     WTF_MAKE_TZONE_ALLOCATED(RenderElement);
@@ -341,7 +362,13 @@ public:
         HighestEnumValue = Autofilled
     };
     EnumSet<ControlState> controlStates() const { return EnumSet<ControlState>::fromRaw(m_styleImageClientAndControlStates.type()); }
-    void setControlStates(EnumSet<ControlState>);
+    const RenderElementFormControlValues::Switch* switchValues() const;
+    const RenderElementFormControlValues::ColorWell* colorWellValues() const;
+
+    // The control setters return whether the change needs a repaint.
+    bool setControlStates(EnumSet<ControlState>);
+    bool setSwitchValues(const RenderElementFormControlValues::Switch&);
+    bool setColorWellValues(const RenderElementFormControlValues::ColorWell&);
 
     RenderObject* attachRendererInternal(RenderPtr<RenderObject> child, RenderObject* beforeChild);
     RenderPtr<RenderObject> detachRendererInternal(RenderObject&);

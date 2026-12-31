@@ -41,6 +41,7 @@
 #include <wtf/HashFunctions.h>
 #include <wtf/HashMap.h>
 #include <wtf/text/CString.h>
+#include <wtf/text/MakeString.h>
 
 #if PLATFORM(GTK) || (PLATFORM(WPE) && ENABLE(WPE_PLATFORM))
 #include "SystemSettings.h"
@@ -363,6 +364,18 @@ static inline bool isCommonlyUsedGenericFamily(const String& familyNameString)
         || equalLettersIgnoringASCIICase(familyNameString, "cursive"_s);
 }
 
+void addFontFeatures(FcPattern& pattern, const FontCreationContext& fontCreationContext)
+{
+    if (!fontCreationContext.features())
+        return;
+
+    for (auto& feature : *fontCreationContext.features()) {
+        auto tag = feature.tag();
+        auto string = makeUTF8CString(makeString(tag[0], tag[1], tag[2], tag[3], '=', feature.value()));
+        FcPatternAddString(&pattern, FC_FONT_FEATURES, byteCast<FcChar8>(string.data()));
+    }
+}
+
 std::unique_ptr<FontPlatformData> FontCache::createFontPlatformData(const FontDescription& fontDescription, const AtomString& family, const FontCreationContext& fontCreationContext, OptionSet<FontLookupOptions> options)
 {
     // The CSS font matching algorithm (http://www.w3.org/TR/css3-fonts/#font-matching-algorithm)
@@ -438,15 +451,7 @@ std::unique_ptr<FontPlatformData> FontCache::createFontPlatformData(const FontDe
     bool fixedWidth, syntheticBold, syntheticOblique;
     getFontPropertiesFromPattern(resultPattern.get(), fontDescription, options, fixedWidth, syntheticBold, syntheticOblique);
 
-    if (fontCreationContext.features() && !fontCreationContext.features()->isEmpty()) {
-        for (auto& feature : *fontCreationContext.features()) {
-            if (feature.enabled()) {
-                const auto& tag = feature.tag();
-                const char buffer[] = { tag[0], tag[1], tag[2], tag[3], '\0' };
-                FcPatternAddString(resultPattern.get(), FC_FONT_FEATURES, reinterpret_cast<const FcChar8*>(buffer));
-            }
-        }
-    }
+    addFontFeatures(*resultPattern, fontCreationContext);
 
     RefPtr<cairo_font_face_t> fontFace = adoptRef(cairo_ft_font_face_create_for_pattern(resultPattern.get()));
 #if ENABLE(VARIATION_FONTS)
@@ -557,25 +562,13 @@ String buildVariationSettings(FT_Face face, const FontDescription& fontDescripti
 
     VariationsMap variationsToBeApplied;
 
-    auto fontSelectionRequest = fontDescription.fontSelectionRequest();
-    float weight = fontSelectionRequest.weight;
-    float width = fontSelectionRequest.width;
-    float slope = fontSelectionRequest.slope.value_or(normalItalicValue());
-    auto fontStyleAxis = fontDescription.fontStyleAxis();
-    
-    if (auto weightValue = fontCreationContext.fontFaceCapabilities().weight)
-        weight = std::max(std::min(weight, static_cast<float>(weightValue->maximum)), static_cast<float>(weightValue->minimum));
-    if (auto widthValue = fontCreationContext.fontFaceCapabilities().width)
-        width = std::max(std::min(width, static_cast<float>(widthValue->maximum)), static_cast<float>(widthValue->minimum));
-    if (auto slopeValue = fontCreationContext.fontFaceCapabilities().slope)
-        slope = std::max(std::min(slope, static_cast<float>(slopeValue->maximum)), static_cast<float>(slopeValue->minimum));
-
-    variationsToBeApplied.set(FontVariationAxisTag::wght, weight);
-    variationsToBeApplied.set(FontVariationAxisTag::wdth, width);
-    if (fontStyleAxis == FontStyleAxis::ital)
+    auto axisValues = fontCreationContext.axisValues().value_or(fontDescription.axisValues());
+    variationsToBeApplied.set(FontVariationAxisTag::wght, axisValues.weight);
+    variationsToBeApplied.set(FontVariationAxisTag::wdth, axisValues.width);
+    if (axisValues.slopeAxis == FontStyleAxis::ital)
         variationsToBeApplied.set(FontVariationAxisTag::ital, 1);
     else
-        variationsToBeApplied.set(FontVariationAxisTag::slnt, slope);
+        variationsToBeApplied.set(FontVariationAxisTag::slnt, -axisValues.slope); // The 'slnt' axis is positive counter-clockwise; a CSS oblique angle is positive clockwise.
 
     auto applyVariation = [&](const FontTag& tag, float value) {
         auto iterator = defaultValues.find(tag);

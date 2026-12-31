@@ -86,15 +86,7 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(const FontDescription&
     RefPtr<FcPattern> pattern = defaultFontconfigOptions();
     FcPatternAddString(pattern.get(), FC_FAMILY, reinterpret_cast<const FcChar8*>(freeTypeFace->family_name));
 
-    if (fontCreationContext.features()) {
-        for (auto& feature : *fontCreationContext.features()) {
-            if (feature.enabled()) {
-                const auto& tag = feature.tag();
-                const char buffer[] = { tag[0], tag[1], tag[2], tag[3], '\0' };
-                FcPatternAddString(pattern.get(), FC_FONT_FEATURES, reinterpret_cast<const FcChar8*>(buffer));
-            }
-        }
-    }
+    addFontFeatures(*pattern, fontCreationContext);
 
 #if ENABLE(VARIATION_FONTS)
     auto variants = buildVariationSettings(freeTypeFace, description, fontCreationContext);
@@ -107,8 +99,8 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(const FontDescription&
     bool hasWeightVariationAxis = false;
     bool hasSlopeVariationAxis = false;
 #endif
-    bool syntheticBold = computeSyntheticBold(hasWeightVariationAxis, description, fontCreationContext);
-    bool syntheticItalic = computeSyntheticItalic(hasSlopeVariationAxis, description, fontCreationContext);
+    bool syntheticBold = shouldSynthesize(fontCreationContext.synthesisValues().bold, hasWeightVariationAxis);
+    bool syntheticItalic = shouldSynthesize(fontCreationContext.synthesisValues().italic, hasSlopeVariationAxis);
 
     auto size = description.adjustedSizeForFontFace(fontCreationContext.sizeAdjust());
     FontPlatformData platformData(m_fontFace.get(), WTF::move(pattern), size, freeTypeFace->face_flags & FT_FACE_FLAG_FIXED_WIDTH, syntheticBold, syntheticItalic, description.orientation(), fontCreationContext.metricsOverrides(), this);

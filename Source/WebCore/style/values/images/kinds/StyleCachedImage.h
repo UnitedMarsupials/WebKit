@@ -28,6 +28,7 @@
 #include "CachedImage.h"
 #include "CachedImageClient.h"
 #include "CachedResourceHandle.h"
+#include "ParsedImageURL.h"
 #include "StyleImage.h"
 #include <wtf/CheckedPtr.h>
 #include <wtf/OptionSet.h>
@@ -56,10 +57,9 @@ enum class SVGReferencingMode : uint8_t {
 class CachedImage final : public Image, private CachedImageClient {
     WTF_MAKE_TZONE_ALLOCATED(CachedImage);
 public:
-    NODELETE static Ref<CachedImage> create(URL&&, Ref<CSSImageValue>&&, Resolution<> = 1);
-    static Ref<CachedImage> create(const URL&, const Ref<CSSImageValue>&, Resolution<> = 1);
-    static Ref<CachedImage> create(WebCore::CachedImage&, WTF::URL&& authoredURL, OptionSet<SVGReferencingMode>, Resolution<> = 1);
-    static Ref<CachedImage> copyOverridingResolution(CachedImage&, Resolution<>);
+    NODELETE static Ref<CachedImage> create(URL&&, Ref<CSSImageValue>&&);
+    static Ref<CachedImage> create(const URL&, const Ref<CSSImageValue>&);
+    static Ref<CachedImage> create(WebCore::CachedImage&, WTF::URL&& authoredURL, OptionSet<SVGReferencingMode>, float pixelDensity = 1);
     virtual ~CachedImage();
 
     bool operator==(const Image&) const final;
@@ -94,7 +94,6 @@ public:
     bool currentFrameIsComplete(const RenderElement*) const final;
     std::optional<IntPoint> hotSpot() const final;
     ColorSpace colorSpace(const ColorSpace& defaultColorSpace = ColorSpace::SRGB()) const final;
-    Resolution<> imageResolution() const final;
     bool knownToBeOpaque(const RenderElement&) const final;
     bool canDraw(const RenderElement&) const final;
     bool containsCurrentColor() const final { return false; }
@@ -123,8 +122,8 @@ public:
     using Image::weakImpl;
 
 private:
-    CachedImage(URL&&, Ref<CSSImageValue>&&, Resolution<>);
-    CachedImage(URL&&, Ref<CSSImageValue>&&, Resolution<>, OptionSet<SVGReferencingMode>);
+    CachedImage(URL&&, Ref<CSSImageValue>&&);
+    CachedImage(URL&&, Ref<CSSImageValue>&&, OptionSet<SVGReferencingMode>, float pixelDensity);
 
     RefPtr<WebCore::Image> resolvedImage() const;
     WebCore::ImageOrientation usedOrientation(WebCore::ImageOrientation) const;
@@ -160,11 +159,13 @@ private:
     ImageDrawResult drawSVGResource(GraphicsContext&, const ReferencedSVGResource&, const ImageDrawDescriptor&, const FloatRect& destination, const FloatRect& source) const;
     ImageDrawResult drawSVGResourceAsPattern(GraphicsContext&, const ReferencedSVGResource&, const ImageDrawDescriptor&, const FloatSize&, const FloatRect& destination, const FloatRect& tile, const AffineTransform&, const FloatPoint& phase, const FloatSize& spacing) const;
 
-    URL m_url;
+    const URL m_url;
+    mutable std::optional<ParsedImageURL> m_parsedURL;
     const Ref<CSSImageValue> m_cssValue;
     const OptionSet<SVGReferencingMode> m_referencingModes;
     bool m_isPending { true };
-    Resolution<> m_resolution { 1 };
+    // https://html.spec.whatwg.org/multipage/images.html#current-pixel-density
+    float m_pixelDensity { 1 };
     mutable CachedResourceHandle<WebCore::CachedImage> m_cachedImage;
     mutable std::optional<bool> m_isRenderSVGResource;
 };

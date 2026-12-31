@@ -3632,7 +3632,7 @@ void webkitWebViewBaseSetPlugID(WebKitWebViewBase* webViewBase, const String& pl
     auto plugBusName = makeUTF8CString(tokens[0]);
     RELEASE_ASSERT(g_dbus_is_name(plugBusName.legacyCStringPointer()));
 
-    auto busName = makeUTF8CString(makeString(g_dbus_is_unique_name(plugBusName.legacyCStringPointer()) ? ":"_s : ""_s, tokens[0]));
+    auto busName = makeUTF8CString(g_dbus_is_unique_name(plugBusName.legacyCStringPointer()) ? ":"_s : ""_s, tokens[0]);
 
     priv->socketAccessible = adoptGRef(gtk_at_spi_socket_new(busName.legacyCStringPointer(), makeUTF8CString(tokens[1]).legacyCStringPointer(), &error.outPtr()));
 
@@ -3706,15 +3706,8 @@ SkImage* webkitWebViewBaseSnapshotForTesting(WebKitWebViewBase* webViewBase)
         return webkitWebViewBaseSnapshotFromWidget(GTK_WIDGET(webViewBase));
 
     if (auto image = webViewBase->priv->acceleratedBackingStore->bufferAsNativeImageForTesting()) {
-        if (sk_sp<SkImage> skImage = image->platformImage()) {
-            auto scaleFactor = webViewBase->priv->pageProxy->deviceScaleFactor();
-            if (scaleFactor == 1)
-                return skImage.release();
-
-            auto imageInfo = SkImageInfo::MakeN32Premul(skImage->width() / scaleFactor, skImage->height() / scaleFactor, skImage->refColorSpace());
-            if (auto scaledImage = skImage->makeScaled(imageInfo, SkSamplingOptions(SkFilterMode::kLinear, SkMipmapMode::kNearest)))
-                return scaledImage.release();
-        }
+        if (sk_sp<SkImage> skImage = image->platformImage())
+            return skImage.release();
     }
 
     return webkitWebViewBaseSnapshotFromWidget(GTK_WIDGET(webViewBase));

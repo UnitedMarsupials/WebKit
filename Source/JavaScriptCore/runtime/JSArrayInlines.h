@@ -54,16 +54,21 @@ inline JSArray* JSArray::tryCreate(VM& vm, Structure* structure, unsigned initia
             return nullptr;
 
         unsigned vectorLength = Butterfly::optimalContiguousVectorLength(outOfLineStorage, vectorLengthHint);
-        void* temp = vm.auxiliarySpace().allocate(
-            vm,
-            Butterfly::totalSize(0, outOfLineStorage, true, vectorLength * sizeof(EncodedJSValue)),
-            nullptr, AllocationFailureMode::ReturnNull);
+        size_t butterflySize = Butterfly::totalSize(0, outOfLineStorage, true, vectorLength * sizeof(EncodedJSValue));
+        void* temp;
+        bool alreadyZeroed = false;
+        if (!hasDouble(indexingType) && butterflySize > MarkedSpace::largeCutoff) [[unlikely]] {
+            temp = vm.auxiliarySpace().tryAllocateZeroedLarge(vm, butterflySize, nullptr);
+            alreadyZeroed = true;
+        } else
+            temp = vm.auxiliarySpace().allocate(vm, butterflySize, nullptr, AllocationFailureMode::ReturnNull);
         if (!temp)
             return nullptr;
         butterfly = Butterfly::fromBase(temp, 0, outOfLineStorage);
         butterfly->setVectorLength(vectorLength);
         butterfly->setPublicLength(initialLength);
-        Butterfly::clearRange(indexingType, butterfly, 0, vectorLength);
+        if (!alreadyZeroed)
+            Butterfly::clearRange(indexingType, butterfly, 0, vectorLength);
     } else {
         ASSERT(
             indexingType == ArrayWithSlowPutArrayStorage
@@ -103,6 +108,15 @@ inline bool JSArray::tryAppendBeyondVectorLengthWithoutStructureChange(VM& vm, i
         return false;
     store(butterfly(), i);
     return true;
+}
+
+inline bool JSArray::tryEnsureContiguousVectorLength(VM& vm, unsigned length)
+{
+    RELEASE_ASSERT(length <= MAX_STORAGE_VECTOR_LENGTH);
+    ASSERT(hasContiguous(indexingType()));
+    if (butterfly()->vectorLength() >= length && !isCopyOnWrite(indexingMode())) [[likely]]
+        return true;
+    return ensureLengthSlow(vm, length);
 }
 
 inline Structure* JSArray::createStructure(VM& vm, JSGlobalObject* globalObject, JSValue prototype, IndexingType indexingType)

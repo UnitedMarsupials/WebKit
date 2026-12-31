@@ -154,7 +154,15 @@ FontCascadeCacheKey makeFontCascadeCacheKey(const FontCascadeDescription& descri
         hasComplexFontSelector ? fontSelector->version() : 0,
         hasComplexFontSelector,
         description.kerning(),
+        description.textRenderingMode(),
         description.textSpacingTrim(),
+        description.script(),
+        description.nonCJKGlyphOrientation(),
+        description.fontSynthesisSmallCaps(),
+        description.variantEmoji(),
+        description.variantCaps(),
+        description.variantAlternates(),
+        description.hasFontVariantOrFeatureSettings(),
     };
 }
 

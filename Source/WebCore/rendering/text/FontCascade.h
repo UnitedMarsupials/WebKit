@@ -107,7 +107,9 @@ public:
     float wordSpacing() const { return m_spacing.word; }
     void setLetterSpacing(float spacing) { m_spacing.letter = spacing; }
     void setWordSpacing(float spacing) { m_spacing.word = spacing; }
-    bool hasExtraSpacing(const TextRun& run, float expansion) const { return (letterSpacing() || wordSpacing() || expansion) && !run.spacing().isDisabled; }
+    float letterSpacing(const TextRun& run) const { return run.spacing().ignoresLetterSpacing ? 0 : letterSpacing(); }
+    float wordSpacing(const TextRun& run) const { return run.spacing().ignoresWordSpacing ? 0 : wordSpacing(); }
+    bool hasExtraSpacing(const TextRun& run, float expansion) const { return letterSpacing(run) || wordSpacing(run) || expansion; }
     inline bool isFixedPitch() const; // Defined in FontCascadeInlines.h
     inline bool canTakeFixedPitchFastContentMeasuring() const; // Defined in FontCascadeInlines.h
 
@@ -132,26 +134,26 @@ public:
     NODELETE inline const Font* cachedPrimaryFont() const; // Defined in FontCascadeInlines.h
     inline const FontRanges& fallbackRangesAt(FontCascadeFonts&, unsigned) const; // Defined in FontCascadeInlines.h
     WEBCORE_EXPORT GlyphData glyphDataForCharacter(char32_t, bool mirror, FontVariant = FontVariant::Auto, std::optional<ResolvedEmojiPolicy> = std::nullopt) const;
-    bool canUseSimplifiedTextMeasuring(char32_t, FontVariant, const Font&) const;
+    WEBCORE_EXPORT bool canUseSimplifiedTextMeasuring(char32_t, FontVariant, const Font&) const;
 
     // Sets matchedPrecomposedCharacter when the font was chosen for the precomposed character that the sequence is canonically equivalent to.
     RefPtr<const Font> fontForCombiningCharacterSequence(StringView, std::optional<char32_t>& matchedPrecomposedCharacter) const;
 
     using CodePath = FontCascadeCodePath;
-    WEBCORE_EXPORT CodePath codePathForShaping(const TextRun&, std::optional<unsigned> from = std::nullopt, std::optional<unsigned> to = std::nullopt) const;
+    WEBCORE_EXPORT CodePath codePathForShaping(const TextRun&) const;
 
     static CodePath characterRangeCodePath(std::span<const Latin1Character>) { return CodePath::Simple; }
     WEBCORE_EXPORT static CodePath characterRangeCodePath(std::span<const char16_t>);
 
     unsigned generation() const { return m_generation; }
 
+    std::pair<float, float> verticalGlyphBounds(const TextRun&) const;
+    Vector<float> glyphAdvancesByCharacter(const TextRun&) const;
+
     WEBCORE_EXPORT ShapedText layoutText(const TextRun&, unsigned from, unsigned to, ForTextEmphasis = ForTextEmphasis::No) const;
 
 private:
-
-    ShapedText layoutSimpleText(const TextRun&, unsigned from, unsigned to, ForTextEmphasis = ForTextEmphasis::No) const;
-    int offsetForPositionForSimpleText(const TextRun&, float position, bool includePartialGlyphs) const;
-    void adjustSelectionRectForSimpleText(const TextRun&, LayoutRect& selectionRect, unsigned from, unsigned to) const;
+    ShapedText layoutTextWithoutCache(const TextRun&, ForTextEmphasis = ForTextEmphasis::No) const;
     void adjustSelectionRectForSimpleTextWithFixedPitch(const TextRun&, LayoutRect& selectionRect, unsigned from, unsigned to) const;
     float width(CodePath, const TextRun&, GlyphOverflow* = nullptr) const;
     WEBCORE_EXPORT float widthForSimpleTextSlow(StringView text, TextDirection, DirectionalOverride, GlyphGeometryCacheEntry*) const;
@@ -162,12 +164,6 @@ private:
 
     const Font* fontForEmphasisMark(const AtomString&) const;
 
-    ShapedText layoutComplexText(const TextRun&, unsigned from, unsigned to, ForTextEmphasis = ForTextEmphasis::No) const;
-    int offsetForPositionForComplexText(const TextRun&, float position, bool includePartialGlyphs) const;
-    void adjustSelectionRectForComplexText(const TextRun&, LayoutRect& selectionRect, unsigned from, unsigned to) const;
-
-    friend struct WidthIterator;
-    friend class ComplexTextController;
     friend class FontCascadeFonts;
 
 public:
@@ -216,11 +212,7 @@ private:
 
     bool computeRequiresShaping() const
     {
-        if (!m_fontDescription.variantSettings().isAllNormal())
-            return true;
-        if (m_fontDescription.featureSettings().size())
-            return true;
-        return advancedTextRenderingMode();
+        return m_fontDescription.hasFontVariantOrFeatureSettings() || advancedTextRenderingMode();
     }
 
     struct Spacing {

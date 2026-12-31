@@ -32,6 +32,8 @@
 #include <WebCore/FontCascadeInlines.h>
 #include <WebCore/ShapedTextAndDisplayList.h>
 #include <WebCore/TextRun.h>
+#include <algorithm>
+#include <wtf/unicode/CharacterNames.h>
 
 namespace TestWebKitAPI {
 
@@ -214,6 +216,203 @@ TEST(FontCascadeTest, ComplexTextRetainsSystemFallbackFonts)
     ASSERT_TRUE(hasUsedFallbackFont);
 }
 
+static FontCascade createFontCascadeWithFamily(ASCIILiteral family)
+{
+    FontCascadeDescription description;
+    description.setOneFamily(family);
+    description.setUsedSize(16);
+    FontCascade fontCascade(WTF::move(description));
+    fontCascade.update();
+    return fontCascade;
+}
+
+static void testPositions(const ShapedText& shapedText, const String& text)
+{
+    bool isLTR = shapedText.direction == TextDirection::LTR;
+
+    EXPECT_EQ(shapedText.widthOfCharactersBefore(0), 0);
+    EXPECT_NEAR(shapedText.widthOfCharactersBefore(text.length()), shapedText.width, 0.01);
+
+    auto widthsBefore = shapedText.cumulativeCharacterWidths();
+    EXPECT_EQ(widthsBefore.size(), text.length() + 1);
+    for (unsigned i = 0; i < widthsBefore.size(); ++i)
+        EXPECT_NEAR(widthsBefore[i], shapedText.widthOfCharactersBefore(i), 0.01);
+
+    auto advances = shapedText.glyphAdvancesByCharacter();
+    EXPECT_EQ(advances.size(), text.length());
+    EXPECT_NEAR(std::ranges::fold_left(advances, 0.0f, std::plus<> { }), shapedText.width, 0.01);
+
+    for (unsigned i = 0; i < text.length(); ++i) {
+        auto width = shapedText.widthOfCharactersBefore(i + 1) - shapedText.widthOfCharactersBefore(i);
+        EXPECT_GT(width, 0);
+        EXPECT_NEAR(advances[i], width, 0.01);
+        auto left = isLTR ? shapedText.widthOfCharactersBefore(i) : shapedText.totalWidth() - shapedText.widthOfCharactersBefore(i + 1);
+        EXPECT_EQ(shapedText.offsetForPosition(text, left + width / 2, false), i);
+        EXPECT_EQ(shapedText.offsetForPosition(text, left + width / 4, true), isLTR ? i : i + 1);
+        EXPECT_EQ(shapedText.offsetForPosition(text, left + width * 3 / 4, true), isLTR ? i + 1 : i);
+    }
+
+    EXPECT_EQ(shapedText.offsetForPosition(text, -1, true), isLTR ? 0 : text.length());
+    EXPECT_EQ(shapedText.offsetForPosition(text, shapedText.totalWidth() + 1, true), isLTR ? text.length() : 0);
+}
+
+TEST(FontCascadeTest, ShapedTextPositions)
+{
+    auto fontCascade = createFontCascadeWithFamily("Times"_s);
+    auto shape = [&](const String& text, TextDirection direction) {
+        return fontCascade.layoutText(TextRun { text, { .direction = direction } }, 0, text.length());
+    };
+
+    auto latin = "the quick brown fox"_str;
+    testPositions(shape(latin, TextDirection::LTR), latin);
+    testPositions(shape(latin, TextDirection::RTL), latin);
+
+    TextRun stretchedRun { latin, { .spacing = { .horizontalGlyphStretch = 2 } } };
+    auto stretched = fontCascade.layoutText(stretchedRun, 0, latin.length());
+    EXPECT_NEAR(stretched.width, shape(latin, TextDirection::LTR).width * 2, 0.01);
+    testPositions(stretched, latin);
+
+    static constexpr std::array<char16_t, 7> hebrewCharacters { 0x05E9, 0x05DC, 0x05D5, 0x05DD, ' ', 0x05D0, 0x05D1 };
+    String hebrew { std::span<const char16_t> { hebrewCharacters } };
+    testPositions(shape(hebrew, TextDirection::RTL), hebrew);
+
+#if ENABLE(TEXT_JUSTIFICATION_AROUND_IDEOGRAPHS)
+    static constexpr std::array<char16_t, 3> ideographs { 0x6C34, 0x6C34, 0x6C34 };
+    String chinese { std::span<const char16_t> { ideographs } };
+    TextRun expandedRun { chinese, { .spacing = { .expansion = 60, .expansionBehavior = ExpansionBehavior::allowLeftOnly() } } };
+    auto expanded = fontCascade.layoutText(expandedRun, 0, chinese.length());
+    EXPECT_NEAR(expanded.width, shape(chinese, TextDirection::LTR).width + 60, 0.01);
+    ASSERT_NE(fontCascade.codePathForShaping(expandedRun), CodePath::Complex);
+    EXPECT_GT(x(expanded.glyphBuffer.originAt(0)), 0);
+    testPositions(expanded, chinese);
+#endif
+}
+
+TEST(FontCascadeTest, ShapedTextOffsetForPositionInLigatureWithMark)
+{
+    auto fontCascade = createFontCascadeWithFamily("Times"_s);
+    Ref font = fontCascade.primaryFont();
+
+    ShapedText shapedText;
+    shapedText.textLength = 3;
+    shapedText.width = 20;
+    shapedText.glyphBuffer.add(1, font, 20, 0);
+    shapedText.glyphBuffer.add(2, font, 0, 2);
+    static constexpr std::array<char16_t, 3> latinCharacters { 'f', 'i', 0x0301 };
+    String latin { std::span<const char16_t> { latinCharacters } };
+    EXPECT_EQ(shapedText.offsetForPosition(latin, 2, true), 0u);
+    EXPECT_EQ(shapedText.offsetForPosition(latin, 8, true), 1u);
+    EXPECT_EQ(shapedText.offsetForPosition(latin, 12, true), 1u);
+    EXPECT_EQ(shapedText.offsetForPosition(latin, 18, true), 3u);
+
+    shapedText.direction = TextDirection::RTL;
+    shapedText.glyphBuffer.reverse(0, 2);
+    static constexpr std::array<char16_t, 3> arabicCharacters { 0x0644, 0x0627, 0x064B };
+    String arabic { std::span<const char16_t> { arabicCharacters } };
+    EXPECT_EQ(shapedText.offsetForPosition(arabic, 2, true), 3u);
+    EXPECT_EQ(shapedText.offsetForPosition(arabic, 8, true), 1u);
+    EXPECT_EQ(shapedText.offsetForPosition(arabic, 12, true), 1u);
+    EXPECT_EQ(shapedText.offsetForPosition(arabic, 18, true), 0u);
+}
+
+TEST(FontCascadeTest, ShapedTextDividesLigatures)
+{
+    auto fontCascade = createFontCascadeWithFamily("Helvetica"_s);
+    auto text = "wfla"_str;
+    TextRun run { text };
+#if PLATFORM(COCOA)
+    ASSERT_NE(fontCascade.codePathForShaping(run), CodePath::Complex);
+#endif
+    auto shapedText = fontCascade.layoutText(run, 0, text.length());
+    ASSERT_EQ(shapedText.glyphBuffer.size(), 3u);
+
+    auto before = shapedText.widthOfCharactersBefore(1);
+    auto after = shapedText.widthOfCharactersBefore(3);
+    EXPECT_GT(after, before);
+    EXPECT_NEAR(shapedText.widthOfCharactersBefore(2), (before + after) / 2, 0.01);
+
+    auto advances = shapedText.glyphAdvancesByCharacter();
+    ASSERT_EQ(advances.size(), 4u);
+    EXPECT_NEAR(advances[0], before, 0.01);
+    EXPECT_NEAR(advances[1], after - before, 0.01);
+    EXPECT_EQ(advances[2], 0);
+    EXPECT_NEAR(advances[3], shapedText.width - after, 0.01);
+}
+
+TEST(FontCascadeTest, ShapedTextKeepsInvisibleCharactersOutOfOtherGlyphs)
+{
+    auto fontCascade = createFontCascadeWithFamily("Times"_s);
+    static constexpr std::array<char16_t, 3> characters { 'a', zeroWidthNonJoiner, 'b' };
+    String text { std::span<const char16_t> { characters } };
+    auto shapedText = fontCascade.layoutText(TextRun { text }, 0, text.length());
+
+    EXPECT_GT(shapedText.widthOfCharactersBefore(1), 0);
+    EXPECT_NEAR(shapedText.widthOfCharactersBefore(1), shapedText.widthOfCharactersBefore(2), 0.01);
+}
+
+TEST(FontCascadeTest, ShapedTextSubrange)
+{
+    // "AV" kerns, so shaping each half on its own would put the V in a different place.
+    auto fontCascade = createFontCascadeWithFamily("Times"_s);
+    auto text = "xAVx"_str;
+    auto whole = fontCascade.layoutText(TextRun { text }, 0, 4);
+    auto firstHalf = fontCascade.layoutText(TextRun { text }, 0, 2);
+    auto secondHalf = fontCascade.layoutText(TextRun { text }, 2, 4);
+    EXPECT_LT(whole.width, fontCascade.width("xA"_s) + fontCascade.width("Vx"_s));
+
+    ASSERT_EQ(firstHalf.glyphBuffer.size(), 2u);
+    ASSERT_EQ(secondHalf.glyphBuffer.size(), 2u);
+    EXPECT_EQ(secondHalf.glyphBuffer.glyphAt(0), whole.glyphBuffer.glyphAt(2));
+    EXPECT_NEAR(width(secondHalf.glyphBuffer.initialAdvance()), whole.widthOfCharactersBefore(2), 0.01);
+}
+
+TEST(FontCascadeTest, ShapedTextSubrangeWithReorderedGlyphs)
+{
+    auto fontCascade = createFontCascadeWithFamily("Times"_s);
+    Ref font = fontCascade.primaryFont();
+
+    ShapedText shapedText;
+    shapedText.textLength = 4;
+    shapedText.width = 60;
+    shapedText.glyphBuffer.add(1, font, 10, 3);
+    shapedText.glyphBuffer.add(2, font, 20, 0);
+    shapedText.glyphBuffer.add(3, font, makeGlyphBufferAdvance(30, 0), 2, { 5, 6 });
+
+    auto subrange = shapedText.subrange(2, 2);
+    ASSERT_EQ(subrange.glyphBuffer.size(), 2u);
+    EXPECT_EQ(width(subrange.glyphBuffer.initialAdvance()), 0);
+    EXPECT_EQ(width(subrange.glyphBuffer.advanceAt(0)), 30);
+    EXPECT_EQ(width(subrange.glyphBuffer.advanceAt(1)), 30);
+    EXPECT_EQ(x(subrange.glyphBuffer.originAt(1)), 5);
+    EXPECT_EQ(y(subrange.glyphBuffer.originAt(1)), 6);
+}
+
+TEST(FontCascadeTest, ShapedTextDoesNotSplitCombiningSequences)
+{
+    auto fontCascade = createFontCascadeWithFamily("Times"_s);
+    static constexpr std::array<char16_t, 4> characters { 'a', 'q', 0x0301, 'b' };
+    String text { std::span<const char16_t> { characters } };
+    auto shapedText = fontCascade.layoutText(TextRun { text }, 0, text.length());
+
+    for (float x = 0; x < shapedText.totalWidth(); x += 0.5) {
+        EXPECT_NE(shapedText.offsetForPosition(text, x, false), 2u);
+        EXPECT_NE(shapedText.offsetForPosition(text, x, true), 2u);
+    }
+}
+
+TEST(FontCascadeTest, ShapedTextVerticalGlyphBounds)
+{
+    auto fontCascade = createFontCascadeWithFamily("Times"_s);
+    auto bounds = [&](ASCIILiteral text) {
+        return fontCascade.layoutText(TextRun { String { text } }, 0, text.length()).verticalGlyphBounds();
+    };
+
+    EXPECT_LT(bounds("l"_s).first, bounds("x"_s).first);
+    EXPECT_GT(bounds("g"_s).second, bounds("x"_s).second);
+    EXPECT_EQ(bounds("xlg"_s).first, bounds("l"_s).first);
+    EXPECT_EQ(bounds("xlg"_s).second, bounds("g"_s).second);
+}
+
 TEST(FontCascadeTest, CachedWidthsDependOnRunSpacing)
 {
     FontCascadeDescription description;
@@ -235,10 +434,36 @@ TEST(FontCascadeTest, CachedWidthsDependOnRunSpacing)
     }
 }
 
+TEST(FontCascadeTest, RunsCanIgnoreLetterSpacingAndWordSpacing)
+{
+    auto fontCascade = createFontCascadeWithFamily("Times"_s);
+    fontCascade.setLetterSpacing(5);
+    fontCascade.setWordSpacing(20);
+
+    auto test = [&](const String& text, TextDirection direction) {
+        auto width = [&](TextRun::Spacing spacing) {
+            return fontCascade.layoutText(TextRun { text, { .direction = direction, .spacing = spacing } }, 0, text.length()).width;
+        };
+        auto widthWithoutSpacing = width({ .ignoresLetterSpacing = true, .ignoresWordSpacing = true });
+        auto widthWithLetterSpacing = width({ .ignoresWordSpacing = true });
+        EXPECT_GT(widthWithLetterSpacing, widthWithoutSpacing + 5);
+        EXPECT_NEAR(width({ .ignoresLetterSpacing = true }), widthWithoutSpacing + 20, 0.01);
+        EXPECT_NEAR(width({ }), widthWithLetterSpacing + 20, 0.01);
+    };
+
+    auto latin = "quick fox"_str;
+    test(latin, TextDirection::LTR);
+
+    static constexpr std::array<char16_t, 7> arabicCharacters { 0x0633, 0x0644, 0x0645, ' ', 0x0639, 0x0644, 0x0645 };
+    String arabic { std::span<const char16_t> { arabicCharacters } };
+    ASSERT_EQ(fontCascade.codePathForShaping(TextRun { arabic }), CodePath::Complex);
+    test(arabic, TextDirection::RTL);
+}
+
 #if PLATFORM(COCOA)
 // Synthetic bold smears ink at paint time and must not change how wide text measures. The simplified
 // measuring fast path reads Font::widthForGlyph() directly, while the general simple path goes through
-// WidthIterator, so the two only agree as long as neither folds the synthetic bold offset into advances.
+// SimpleTextBuilder, so the two only agree as long as neither folds the synthetic bold offset into advances.
 // RenderText::computeCanUseSimplifiedTextMeasuring() and TextUtil::canUseSimplifiedTextMeasuring() rely
 // on that to let synthetically bolded text take the fast path at all; if the offset is ever added back
 // to advances, those guards have to come back and this is what should fail first. rdar://187588326

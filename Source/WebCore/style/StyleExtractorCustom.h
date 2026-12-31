@@ -188,6 +188,7 @@ public:
     static RefPtr<CSSValue> extractTimelineTriggerShorthand(ExtractorState&);
     static RefPtr<CSSValue> extractTransformOriginShorthand(ExtractorState&);
     static RefPtr<CSSValue> extractTransitionShorthand(ExtractorState&);
+    static RefPtr<CSSValue> extractVerticalAlignShorthand(ExtractorState&);
     static RefPtr<CSSValue> extractViewTimelineShorthand(ExtractorState&);
     static RefPtr<CSSValue> extractWhiteSpaceShorthand(ExtractorState&);
     static RefPtr<CSSValue> extractWebkitBorderImageShorthand(ExtractorState&);
@@ -298,6 +299,7 @@ public:
     static void extractTimelineTriggerShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractTransformOriginShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractTransitionShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
+    static void extractVerticalAlignShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractViewTimelineShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractWhiteSpaceShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
     static void extractWebkitBorderImageShorthandSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&);
@@ -1266,6 +1268,26 @@ template<> struct PropertyExtractorAdaptor<CSSPropertyID::TransformOrigin> {
         if (auto transformOriginZ = state.style->transformOriginZ(); !transformOriginZ.isZero())
             return functor(SpaceSeparatedTuple { state.style->transformOriginX(), state.style->transformOriginY(), transformOriginZ });
         return functor(SpaceSeparatedTuple { state.style->transformOriginX(), state.style->transformOriginY() });
+    }
+};
+
+template<> struct PropertyExtractorAdaptor<CSSPropertyID::VerticalAlign> {
+    template<typename F> decltype(auto) computedValue(ExtractorState& state, NOESCAPE const F& functor) const
+    {
+        // [ first | last ] || <'alignment-baseline'> || <'baseline-shift'>
+        auto baselineSource = state.style->baselineSource();
+        auto alignmentBaseline = state.style->alignmentBaseline();
+        auto baselineShift = state.style->baselineShift();
+
+        // Omit default longhand values.
+        auto baselineSourceValue = baselineSource != ComputedStyle::initialBaselineSource() ? std::make_optional(baselineSource) : std::nullopt;
+        auto alignmentBaselineValue = alignmentBaseline != ComputedStyle::initialAlignmentBaseline() ? std::make_optional(alignmentBaseline) : std::nullopt;
+        auto baselineShiftValue = baselineShift != ComputedStyle::initialBaselineShift() ? std::make_optional(baselineShift) : std::nullopt;
+
+        if (!baselineSourceValue && !alignmentBaselineValue && !baselineShiftValue)
+            return functor(CSS::Keyword::Baseline { });
+
+        return functor(SpaceSeparatedTuple { baselineSourceValue, alignmentBaselineValue, baselineShiftValue });
     }
 };
 
@@ -3879,6 +3901,16 @@ inline void ExtractorCustom::extractViewTimelineShorthandSerialization(Extractor
     }, ", "_s));
 }
 
+inline RefPtr<CSSValue> ExtractorCustom::extractVerticalAlignShorthand(ExtractorState& state)
+{
+    return extractCSSValue<CSSPropertyID::VerticalAlign>(state);
+}
+
+inline void ExtractorCustom::extractVerticalAlignShorthandSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context)
+{
+    extractSerialization<CSSPropertyID::VerticalAlign>(state, builder, context);
+}
+
 inline RefPtr<CSSValue> ExtractorCustom::extractWhiteSpaceShorthand(ExtractorState& state)
 {
     return extractCSSValue<CSSPropertyID::WhiteSpace>(state);
@@ -4010,6 +4042,15 @@ inline bool ExtractorCustom::hidesThemeBorderRadius(ExtractorState& state)
     case StyleAppearance::Menulist:
         return true;
     case StyleAppearance::MenulistButton:
+        return !state.style->hasExplicitlySetBorderRadius();
+    default:
+        return false;
+    }
+#elif USE(THEME_ADWAITA)
+    switch (state.style->usedAppearance()) {
+    case StyleAppearance::SearchField:
+    case StyleAppearance::TextArea:
+    case StyleAppearance::TextField:
         return !state.style->hasExplicitlySetBorderRadius();
     default:
         return false;

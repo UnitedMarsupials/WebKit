@@ -26,6 +26,7 @@
 #include "config.h"
 #include "LayoutIntegrationLineLayout.h"
 
+#include "AXObjectCache.h"
 #include "BlockFormattingState.h"
 #include "BlockLayoutState.h"
 #include "BlockPainter.h"
@@ -800,8 +801,23 @@ void LineLayout::updateRenderTreePositions(const Layout::BlockFormattingState& p
         return LayoutSize { 0_lu, lineAdjustments[lineIndex].offset };
     };
 
+#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
+    CheckedPtr axObjectCache = protect(blockFlow->document())->existingAXObjectCache();
+    CheckedPtr<const Layout::Box> lastBoxWithUpdatedTextRuns;
+    auto updateAccessibilityTextRuns = [&](auto& box) {
+        if (!axObjectCache || box.isInlineBox() || box.lineIndex() < layoutStartLineIndex || &box.layoutBox() == lastBoxWithUpdatedTextRuns.get())
+            return;
+        lastBoxWithUpdatedTextRuns = &box.layoutBox();
+        CheckedRef renderer = *box.layoutBox().rendererForIntegration();
+        axObjectCache->onTextRunsChanged(renderer);
+    };
+#endif
+
     if (m_inlineContent) {
         for (auto& box : m_inlineContent->displayContent().boxes) {
+#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
+            updateAccessibilityTextRuns(box);
+#endif
             if (box.isInlineBox() || box.isText() || box.isLineBreak())
                 continue;
 
@@ -1161,9 +1177,9 @@ static float baselineForEmptyContent(const RenderBlockFlow& rootRenderer)
     CheckedRef rootLayoutBox = rootRenderer.layoutBox();
 
     CheckedRef rootStyle = rootRenderer.style();
-    auto& fontMetrics = rootStyle->metricsOfPrimaryFont();
-    auto ascent = fontMetrics.ascent();
-    auto descent = fontMetrics.descent();
+    CheckedRef fontMetrics = rootStyle->metricsOfPrimaryFont();
+    auto ascent = fontMetrics->ascent();
+    auto descent = fontMetrics->descent();
     auto baseline = ascent + (protect(rootLayoutBox->firstLineStyle())->usedLineHeight() - (ascent + descent)) / 2;
     return rootRenderer.borderAndPaddingBefore() + baseline;
 }
@@ -1574,7 +1590,7 @@ bool LineLayout::hitTest(const HitTestRequest& request, HitTestResult& result, c
 
     auto hitTestBoundingBox = locationInContainer.boundingBox();
     hitTestBoundingBox.moveBy(-accumulatedOffset);
-    auto boxRange = protect(m_inlineContent)->boxesForRect(hitTestBoundingBox);
+    auto boxRange = layerRenderer ? protect(m_inlineContent)->boxesForInlineBoxInRect(protect(layerRenderer->layoutBox()), hitTestBoundingBox) : protect(m_inlineContent)->boxesForRect(hitTestBoundingBox);
 
     LayerPaintScope layerPaintScope(layerRenderer);
 

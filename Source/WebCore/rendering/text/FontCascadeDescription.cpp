@@ -44,17 +44,18 @@ struct SameSizeAsFontCascadeDescription {
     Vector<void*> vector2;
     FontPalette palette;
     FontSizeAdjust sizeAdjust;
-    FontVariantAlternates alternates;
     AtomString string;
     FontSelectionRequest fontSelectionRequest;
     float size;
-    unsigned bitfields1;
-    unsigned bitfields2 : 22;
+    unsigned bitfields1 : 9;
     void* array;
     AtomString string2;
+    Vector<void*> vector3;
+    FontVariantAlternates alternates;
     float zoom;
     float size2;
-    unsigned bitfields3 : 10;
+    unsigned bitfields2;
+    unsigned bitfields3 : 20;
     TextSpacingTrim textSpacingTrim;
     TextAutospace textAutospace;
 };
@@ -62,11 +63,33 @@ static_assert(sizeof(FontCascadeDescription) == sizeof(SameSizeAsFontCascadeDesc
 
 FontCascadeDescription::FontCascadeDescription()
     : m_families(RefCountedFixedVector<FontFamily>::create(1))
+    , m_variantAlternates(FontVariantAlternates::Normal())
+    , m_variantCommonLigatures(std::to_underlying(FontVariantLigatures::Normal))
+    , m_variantDiscretionaryLigatures(std::to_underlying(FontVariantLigatures::Normal))
+    , m_variantHistoricalLigatures(std::to_underlying(FontVariantLigatures::Normal))
+    , m_variantContextualAlternates(std::to_underlying(FontVariantLigatures::Normal))
+    , m_variantPosition(std::to_underlying(FontVariantPosition::Normal))
+    , m_variantCaps(std::to_underlying(FontVariantCaps::Normal))
+    , m_variantNumericFigure(std::to_underlying(FontVariantNumericFigure::Normal))
+    , m_variantNumericSpacing(std::to_underlying(FontVariantNumericSpacing::Normal))
+    , m_variantNumericFraction(std::to_underlying(FontVariantNumericFraction::Normal))
+    , m_variantNumericOrdinal(std::to_underlying(FontVariantNumericOrdinal::Normal))
+    , m_variantNumericSlashedZero(std::to_underlying(FontVariantNumericSlashedZero::Normal))
+    , m_variantEastAsianVariant(std::to_underlying(FontVariantEastAsianVariant::Normal))
+    , m_variantEastAsianWidth(std::to_underlying(FontVariantEastAsianWidth::Normal))
+    , m_variantEastAsianRuby(std::to_underlying(FontVariantEastAsianRuby::Normal))
+    , m_shouldDisableLigaturesForSpacing(false)
     , m_isAbsoluteSize(false)
     , m_kerning(std::to_underlying(Kerning::Auto))
     , m_keywordSize(0)
     , m_fontSmoothing(std::to_underlying(FontSmoothingMode::Auto))
     , m_hasAuthorSpecifiedNonGenericPrimaryFont(false)
+    , m_textRendering(std::to_underlying(TextRenderingMode::Auto))
+    , m_opticalSizing(std::to_underlying(FontOpticalSizing::Auto))
+    , m_nonCJKGlyphOrientation(std::to_underlying(NonCJKGlyphOrientation::Mixed))
+    , m_script(USCRIPT_COMMON)
+    , m_fontSynthesisCaps(std::to_underlying(FontSynthesisLonghandValue::Auto))
+    , m_variantEmoji(std::to_underlying(FontVariantEmoji::Normal))
 {
 }
 
@@ -92,13 +115,99 @@ FontSelectionValue FontCascadeDescription::bolderWeight(FontSelectionValue weigh
     return weight;
 }
 
+FontVariantEastAsianValues FontCascadeDescription::variantEastAsian() const
+{
+    return {
+        variantEastAsianVariant(),
+        variantEastAsianWidth(),
+        variantEastAsianRuby(),
+    };
+}
+
+FontVariantNumericValues FontCascadeDescription::variantNumeric() const
+{
+    return {
+        variantNumericFigure(),
+        variantNumericSpacing(),
+        variantNumericFraction(),
+        variantNumericOrdinal(),
+        variantNumericSlashedZero(),
+    };
+}
+
+FontVariantLigaturesValues FontCascadeDescription::variantLigatures() const
+{
+    return {
+        variantCommonLigatures(),
+        variantDiscretionaryLigatures(),
+        variantHistoricalLigatures(),
+        variantContextualAlternates(),
+    };
+}
+
+FontVariantSettings FontCascadeDescription::variantSettings() const
+{
+    return {
+        variantCommonLigatures(),
+        variantDiscretionaryLigatures(),
+        variantHistoricalLigatures(),
+        variantContextualAlternates(),
+        variantPosition(),
+        variantCaps(),
+        variantNumericFigure(),
+        variantNumericSpacing(),
+        variantNumericFraction(),
+        variantNumericOrdinal(),
+        variantNumericSlashedZero(),
+        variantAlternates(),
+        variantEastAsianVariant(),
+        variantEastAsianWidth(),
+        variantEastAsianRuby(),
+        variantEmoji()
+    };
+}
+
+void FontCascadeDescription::setVariantEastAsian(FontVariantEastAsianValues values)
+{
+    setVariantEastAsianVariant(values.variant);
+    setVariantEastAsianWidth(values.width);
+    setVariantEastAsianRuby(values.ruby);
+}
+
+void FontCascadeDescription::setVariantNumeric(FontVariantNumericValues values)
+{
+    setVariantNumericFigure(values.figure);
+    setVariantNumericSpacing(values.spacing);
+    setVariantNumericFraction(values.fraction);
+    setVariantNumericOrdinal(values.ordinal);
+    setVariantNumericSlashedZero(values.slashedZero);
+}
+
+void FontCascadeDescription::setVariantLigatures(FontVariantLigaturesValues values)
+{
+    setVariantCommonLigatures(values.common);
+    setVariantDiscretionaryLigatures(values.discretionary);
+    setVariantHistoricalLigatures(values.historical);
+    setVariantContextualAlternates(values.contextual);
+}
+
 void FontCascadeDescription::setComputedLocale(const AtomString& computedLocale)
 {
     m_computedLocale = computedLocale;
 
     auto script = localeToScriptCode(m_computedLocale);
-    setScript(script);
+    m_script = script;
     setUsedLocale(script == USCRIPT_HAN ? AtomString { userPreferredChineseLocale().get() } : m_computedLocale);
+}
+
+void FontCascadeDescription::updateResolvedOpticalSizing()
+{
+    if (opticalSizing() == FontOpticalSizing::None)
+        setResolvedOpticalSizing(ResolvedOpticalSizing::None);
+    else if (textRenderingMode() == TextRenderingMode::OptimizeLegibility)
+        setResolvedOpticalSizing(ResolvedOpticalSizing::Everything);
+    else
+        setResolvedOpticalSizing(ResolvedOpticalSizing::JustVariation);
 }
 
 bool FontCascadeDescription::familiesEqualForTextAutoSizing(const FontCascadeDescription& other) const

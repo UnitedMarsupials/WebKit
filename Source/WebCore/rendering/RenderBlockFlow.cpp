@@ -819,7 +819,7 @@ void RenderBlockFlow::dirtyForLayoutFromPercentageHeightDescendant(RenderBox& de
             // If the width of an image is affected by the height of a child (e.g., an image with an aspect ratio),
             // then we have to dirty preferred widths, since even enclosing blocks can become dirty as a result.
             // (A horizontal flexbox that contains an inline image wrapped in an anonymous block for example.)
-            if (renderBox->hasIntrinsicAspectRatio() || renderBox->style().aspectRatio().hasRatio())
+            if (renderBox->hasNaturalAspectRatio() || renderBox->style().aspectRatio().hasRatio())
                 renderBox->invalidateContentLogicalWidths();
             // Also propagate into nested percent-height descendants: a block whose percent-height
             // children themselves have percent-height replaced elements with aspect ratios (e.g.
@@ -1169,6 +1169,7 @@ void RenderBlockFlow::layoutBlockChildren(RelayoutChildren relayoutChildren, Lay
             }
             child->setIsClippedByLineClamp(LineClampUpdater::isInsideLineClampContainer(child));
             markSiblingsIfIntrudingForLayout();
+            previousFloatLogicalBottom = std::max(previousFloatLogicalBottom, logicalTopForChild(child) + logicalHeightForChild(child) + marginAfterForChild(child));
             insertFloatingBoxAndMarkForLayout(child, marginInfo);
             continue;
         }
@@ -1361,8 +1362,9 @@ void RenderBlockFlow::layoutBlockChild(RenderBox& child, MarginInfo& marginInfo,
     else if (!child.avoidsFloats() || child.shrinkToAvoidFloats()) {
         // If an element might be affected by the presence of floats, then always mark it for
         // layout.
-        LayoutUnit fb = std::max(previousFloatLogicalBottom, lowestFloatLogicalBottom());
-        if (fb > logicalTopEstimate)
+        auto floatsIntrudeIntoChild = lowestFloatLogicalBottom() > logicalTopEstimate;
+        auto floatsIntrudedIntoChild = child.everHadLayout() && previousFloatLogicalBottom > oldLogicalTop;
+        if (floatsIntrudeIntoChild || floatsIntrudedIntoChild)
             markDescendantsWithFloats = true;
     }
 
@@ -1371,7 +1373,8 @@ void RenderBlockFlow::layoutBlockChild(RenderBox& child, MarginInfo& marginInfo,
             childBlockFlow->markAllDescendantsWithFloatsForLayout();
         if (!child.isWritingModeRoot())
             previousFloatLogicalBottom = std::max(previousFloatLogicalBottom, oldLogicalTop + childBlockFlow->lowestFloatLogicalBottom());
-    }
+    } else if (markDescendantsWithFloats)
+        child.setChildNeedsLayout(MarkingBehavior::OnlyThis);
 
     child.markForPaginationRelayoutIfNeeded();
 
@@ -3090,15 +3093,15 @@ auto RenderBlockFlow::computeLogicalLocationForFloat(RenderBox& childBox, Layout
 void RenderBlockFlow::adjustInitialLetterPosition(RenderBox& childBox, LayoutUnit& logicalTopOffset, LayoutUnit& marginBeforeOffset)
 {
     CheckedRef style = firstLineStyle();
-    const FontMetrics& fontMetrics = style->metricsOfPrimaryFont();
-    if (!fontMetrics.capHeight())
+    CheckedRef fontMetrics = style->metricsOfPrimaryFont();
+    if (!fontMetrics->capHeight())
         return;
 
     LayoutUnit heightOfLine = lineHeight();
     LayoutUnit beforeMarginBorderPadding = childBox.borderAndPaddingBefore() + childBox.marginBefore(childBox.writingMode());
     
     // Make an adjustment to align with the cap height of a theoretical block line.
-    LayoutUnit adjustment = fontMetrics.intAscent() + (heightOfLine - fontMetrics.intHeight()) / 2 - fontMetrics.intCapHeight() - beforeMarginBorderPadding;
+    LayoutUnit adjustment = fontMetrics->intAscent() + (heightOfLine - fontMetrics->intHeight()) / 2 - fontMetrics->intCapHeight() - beforeMarginBorderPadding;
     logicalTopOffset += adjustment;
 
     // For sunken and raised caps, we have to make some adjustments. Test if we're sunken or raised (dropHeightDelta will be
@@ -3558,9 +3561,9 @@ void RenderBlockFlow::addOverflowFromInFlowChildren(OptionSet<ComputeOverflowOpt
 
 static float lineHeightForEmptyContent(auto& style)
 {
-    auto& fontMetrics = style.metricsOfPrimaryFont();
-    auto ascent = fontMetrics.ascent();
-    auto fontHeight = fontMetrics.height();
+    CheckedRef fontMetrics = style.metricsOfPrimaryFont();
+    auto ascent = fontMetrics->ascent();
+    auto fontHeight = fontMetrics->height();
     return ascent + (style.usedLineHeight() - fontHeight) / 2.f;
 }
 

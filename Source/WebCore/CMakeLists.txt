@@ -1232,6 +1232,7 @@ set(WebCore_NON_SVG_IDL_FILES
     dom/NodeIterator.idl
     dom/NodeList.idl
     dom/Observable.idl
+    dom/ObservableEventListenerOptions.idl
     dom/ObservableInspector.idl
     dom/ObservableInspectorAbortCallback.idl
     dom/PageRevealEvent.idl
@@ -1412,6 +1413,7 @@ set(WebCore_NON_SVG_IDL_FILES
     html/VoidCallback.idl
 
     html/canvas/CanvasDirection.idl
+    html/canvas/CanvasElementGeometryUpdateEvent.idl
     html/canvas/CanvasElementImage.idl
     html/canvas/CanvasFillRule.idl
     html/canvas/CanvasFontKerning.idl
@@ -2133,6 +2135,7 @@ set(WebCore_SUPPLEMENTAL_IDL_FILES
     dom/Element+Typedom.idl
     dom/Element+VolumetricScene.idl
     dom/ElementContentEditable.idl
+    dom/EventTarget+Observable.idl
     dom/GlobalEventHandlers+PointerEvents.idl
     dom/GlobalEventHandlers+Selection.idl
     dom/GlobalEventHandlers.idl

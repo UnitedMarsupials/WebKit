@@ -76,6 +76,7 @@ typedef NS_OPTIONS(NSUInteger, _WKCALayerTreeAsTextOptions) {
     _WKCALayerTreeAsTextOptionsIncludeContents = 1 << 6,
     _WKCALayerTreeAsTextOptionsIncludeAnimations = 1 << 7,
     _WKCALayerTreeAsTextOptionsIncludePresentationModifiers = 1 << 8,
+    _WKCALayerTreeAsTextOptionsIncludeInteractionRegionGroupNames = 1 << 9,
 };
 
 // What WebKit's capture permission prompt would show, kept current while it is up.
@@ -330,6 +331,7 @@ WK_CLASS_AVAILABLE(macos(WK_MAC_TBA))
 - (void)_textFragmentRangesWithCompletionHandlerForTesting:(void(^)(NSArray<NSValue *> *fragmentRanges))completionHandler WK_API_AVAILABLE(macos(26.0), ios(26.0), visionos(26.0));
 
 @property (nonatomic, readonly) CGRect _textIndicatorBoundingRectForTesting;
+@property (nonatomic, readonly) NSUInteger _textAnimationIndicatorCountForTesting;
 - (void)_setTextIndicatorFadeSuspendedForTesting:(BOOL)suspended;
 
 @property (nonatomic, readonly) _WKRectEdge _fixedContainerEdges;

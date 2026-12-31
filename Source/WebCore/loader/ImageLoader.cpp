@@ -288,6 +288,10 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
         } else
             imageURL = document->encodingParseURL(attr);
         m_pendingURL = attr;
+
+        // If only the fragment changed, the CachedImage can stay the same. Don't reuse m_styleImage for it, since it has the old URL.
+        if (m_styleImage && protect(m_styleImage)->url().resolved != imageURL)
+            m_styleImage = nullptr;
     }
     ResourceRequest resourceRequest(WTF::move(imageURL));
     resourceRequest.setInspectorInitiatorNodeIdentifier(InspectorInstrumentation::identifierForNode(element));
@@ -362,6 +366,12 @@ void ImageLoader::didUpdateCachedImage(RelevantMutation relevantMutation, RefPtr
 
     Ref document = element().document();
 
+    RefPtr imageElement = dynamicDowncast<HTMLImageElement>(element());
+    auto pixelDensity = imageElement ? imageElement->currentPixelDensity() : 1;
+    bool pixelDensityChanged = std::exchange(m_pixelDensity, pixelDensity) != pixelDensity;
+    if (pixelDensityChanged)
+        m_styleImage = nullptr;
+
     RefPtr oldImage = m_image;
     if (newImage != oldImage || relevantMutation == RelevantMutation::Yes) {
         LOG_WITH_STREAM(LazyLoading, stream << " switching from old image " << oldImage.get() << " to image " << newImage.get() << " " << (newImage ? newImage->url() : URL()));
@@ -386,7 +396,7 @@ void ImageLoader::didUpdateCachedImage(RelevantMutation relevantMutation, RefPtr
 
         m_image = newImage;
         if (newImage != oldImage) {
-            if (RefPtr imageElement = dynamicDowncast<HTMLImageElement>(element()))
+            if (imageElement)
                 imageElement->clearImageAnimationTimeline();
         }
         m_hasPendingBeforeLoadEvent = !document->isImageDocument() && newImage;
@@ -412,7 +422,8 @@ void ImageLoader::didUpdateCachedImage(RelevantMutation relevantMutation, RefPtr
             oldImage->removeClient(*this);
             updateRenderer();
         }
-    }
+    } else
+        updateRenderer();
 
     withImageRenderer([](auto& renderer) {
         renderer.resetImageAnimation();
@@ -558,7 +569,7 @@ RefPtr<Style::Image> ImageLoader::styleImage()
     }
     if (!m_styleImage || m_styleImage->cachedImage() != image) {
         auto authoredURL = protect(element().document())->encodingParseURL(protect(element())->imageSourceURL());
-        m_styleImage = Style::CachedImage::create(*image, WTF::move(authoredURL), { Style::SVGReferencingMode::AnimatedImageDocument });
+        m_styleImage = Style::CachedImage::create(*image, WTF::move(authoredURL), { Style::SVGReferencingMode::AnimatedImageDocument }, m_pixelDensity);
     }
     return m_styleImage;
 }

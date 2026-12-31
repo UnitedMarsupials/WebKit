@@ -1443,6 +1443,7 @@ dom/InternalObserverMap.cpp
 dom/InternalObserverReduce.cpp
 dom/InternalObserverSome.cpp
 dom/InternalObserverTake.cpp
+dom/InternalObserverToArray.cpp
 dom/KeyboardEvent.cpp
 dom/LiveNodeList.cpp
 dom/LoadableClassicScript.cpp
@@ -1471,6 +1472,7 @@ dom/NodeList.cpp
 dom/NodeRareData.cpp
 dom/NodeTraversal.cpp
 dom/Observable.cpp
+dom/ObservableEventTarget.cpp
 dom/PageRevealEvent.cpp
 dom/PageSwapEvent.cpp
 dom/PageTransitionEvent.cpp
@@ -1832,6 +1834,7 @@ html/ValidatedFormListedElement.cpp
 html/ValidationMessage.cpp @header:RenderStyleGetters @cost:5
 html/WeekInputType.cpp
 html/canvas/ANGLEInstancedArrays.cpp
+html/canvas/CanvasElementGeometryUpdateEvent.cpp
 html/canvas/CanvasElementImage.cpp
 html/canvas/CanvasFilterContextSwitcher.cpp
 html/canvas/CanvasGradient.cpp
@@ -2281,6 +2284,7 @@ loader/images/ImageAnimationTimeline.cpp
 loader/images/ImageContentSettings.cpp
 loader/images/ImageDrawDescriptor.cpp
 loader/images/ImageRenditionOptions.cpp
+loader/images/ParsedImageURL.cpp
 loader/images/bitmap/BitmapImage.cpp
 loader/images/bitmap/BitmapImageDescriptor.cpp
 loader/images/bitmap/BitmapImageSource.cpp
@@ -2740,7 +2744,6 @@ platform/graphics/FontCache.cpp
 platform/graphics/FontDescription.cpp
 platform/graphics/FontDescriptionKey.cpp
 platform/graphics/FontFamilySpecificationNull.cpp
-platform/graphics/FontFeatureResolution.cpp
 platform/graphics/FontGenericFamilies.cpp
 platform/graphics/FontPlatformData.cpp
 platform/graphics/FontPalette.cpp
@@ -3117,6 +3120,7 @@ rendering/RenderLayoutState.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderLineBreak.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderListBox.cpp @header:RenderStyleGetters @cost:8
 rendering/RenderListItem.cpp @header:RenderStyleGetters @cost:7
+rendering/RenderListMarkerImage.cpp
 rendering/RenderMarquee.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderMedia.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderMenuList.cpp @header:RenderStyleGetters @cost:8
@@ -3301,19 +3305,21 @@ rendering/svg/legacy/LegacyRenderSVGViewportContainer.cpp
 rendering/svg/legacy/SVGResources.cpp @header:RenderStyleGetters
 rendering/svg/legacy/SVGResourcesCache.cpp @header:RenderStyleGetters
 rendering/svg/legacy/SVGResourcesCycleSolver.cpp
-rendering/text/ComplexTextController.cpp
+rendering/text/ClusterFontRuns.cpp
+rendering/text/ComplexTextBuilder.cpp
 rendering/text/FontCascade.cpp
 rendering/text/FontCascadeCache.cpp
 rendering/text/FontCascadeDescription.cpp
 rendering/text/FontCascadeFonts.cpp
+rendering/text/FontFeatureResolution.cpp
 rendering/text/FontSelector.cpp
 rendering/text/GlyphInkIntersections.cpp
 rendering/text/GlyphPainter.cpp
+rendering/text/SimpleTextBuilder.cpp
 rendering/text/SmallCapsSynthesis.cpp
 rendering/text/StringTruncator.cpp
 rendering/text/TextExpansion.cpp
 rendering/text/TextRun.cpp
-rendering/text/WidthIterator.cpp
 rendering/updating/RenderTreeBuilder.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderBlock.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderBlockFlow.cpp
@@ -3569,8 +3575,8 @@ style/values/images/StyleImageOrientation.cpp
 style/values/images/StyleImageWrapper.cpp
 style/values/images/StyleMeshGradient.cpp
 style/values/images/StyleObjectViewBox.cpp
+style/values/inline/StyleBaselineShift.cpp
 style/values/inline/StyleLineHeight.cpp @header:RenderStyleGetters @cost:5
-style/values/inline/StyleVerticalAlign.cpp
 style/values/inline/StyleWebKitInitialLetter.cpp
 style/values/link-params/StyleLinkParameters.cpp
 style/values/lists/StyleCounterIncrement.cpp
@@ -3651,7 +3657,6 @@ style/values/sizing/StylePreferredSize.cpp
 style/values/spatial/StyleEnvironmentMap.cpp
 style/values/spatial/StylePortalStage.cpp
 style/values/speech/StyleSpeakAs.cpp
-style/values/svg/StyleSVGBaselineShift.cpp
 style/values/svg/StyleSVGGlyphOrientationVertical.cpp
 style/values/svg/StyleSVGPaint.cpp @header:RenderStyleGetters @cost:6
 style/values/svg/StyleSVGPaintOrder.cpp
@@ -3754,6 +3759,8 @@ svg/SVGFontFaceNameElement.cpp
 svg/SVGFontFaceSrcElement.cpp
 svg/SVGFontFaceUriElement.cpp
 svg/SVGForeignObjectElement.cpp
+svg/SVGFragmentIdentifier.cpp
+svg/SVGFragmentIdentifierCandidates.cpp
 svg/SVGGElement.cpp @header:RenderStyleGetters
 svg/SVGGeometryElement.cpp
 svg/SVGGradientElement.cpp
@@ -4170,6 +4177,7 @@ JSCanvasDrawElementImage.cpp
 JSCanvasDrawElementImageOptions.cpp
 JSCanvasDrawImage.cpp
 JSCanvasDrawPath.cpp
+JSCanvasElementGeometryUpdateEvent.cpp
 JSCanvasElementImage.cpp
 JSCanvasFillRule.cpp
 JSCanvasFillStrokeStyles.cpp
@@ -4886,6 +4894,7 @@ JSOESTextureHalfFloat.cpp
 JSOESTextureHalfFloatLinear.cpp
 JSOESVertexArrayObject.cpp
 JSObservable.cpp
+JSObservableEventListenerOptions.cpp
 JSObservableInspector.cpp
 JSObservableInspectorAbortCallback.cpp
 JSOfflineAudioCompletionEvent.cpp

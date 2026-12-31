@@ -3798,6 +3798,30 @@ void WebPageProxy::sendMessageToInspectorFrontend(IPC::Connection& connection, c
     m_inspectorController->sendMessageToInspectorFrontend(targetId, message);
 }
 
+#if PLATFORM(COCOA)
+void WebPageProxy::takeConsoleScreenshot(IPC::Connection& connection, WebCore::FrameIdentifier frameID, String&& identifier, std::optional<WebCore::IntRect>&& rect)
+{
+    if (m_isClosed || !protect(preferences())->siteIsolationEnabled() || !m_inspectorController->hasFrontends())
+        return;
+
+    // A request can arrive after the frame is removed or leaves the sender's process. The sender can send images
+    // only to the targets of its own frames.
+    RefPtr frame = WebFrameProxy::webFrame(frameID);
+    if (!frame || frame->page() != this)
+        return;
+    Ref process = WebProcessProxy::fromConnection(connection);
+    if (&frame->process() != process.ptr())
+        return;
+
+    m_inspectorController->takeConsoleScreenshot(frameID, process->coreProcessIdentifier(), WTF::move(identifier), WTF::move(rect));
+}
+
+void WebPageProxy::discardConsoleScreenshot(IPC::Connection& connection, const String& identifier)
+{
+    m_inspectorController->discardConsoleScreenshot(WebProcessProxy::fromConnection(connection)->coreProcessIdentifier(), identifier);
+}
+#endif
+
 void WebPageProxy::frameDidPauseForDebugger(IPC::Connection& connection, WebCore::FrameIdentifier frameID)
 {
     Ref preferences = this->preferences();
@@ -8089,7 +8113,7 @@ void WebPageProxy::continueNavigationInNewProcess(API::Navigation& navigation, W
         loadParameters.lockBackForwardList = isPendingInitialHistoryItem ? LockBackForwardList::No : navigation.lockBackForwardList();
         loadParameters.navigationHistoryBehavior = navigation.navigationHistoryBehavior();
         loadParameters.ownerPermissionsPolicy = navigation.ownerPermissionsPolicy();
-        loadParameters.advancedPrivacyProtections = navigation.originatorAdvancedPrivacyProtections();
+        loadParameters.advancedPrivacyProtections = websitePolicies ? websitePolicies->advancedPrivacyProtections() : navigation.originatorAdvancedPrivacyProtections();
         loadParameters.navigationUpgradeToHTTPSBehavior = navigationUpgradeToHTTPSBehavior;
         loadParameters.isHandledByAboutSchemeHandler = m_aboutSchemeHandler->canHandleURL(loadParameters.request.url());
         loadParameters.isHistoryItemNavigation = navigation.lastNavigationAction()->navigationType == NavigationType::BackForward;
@@ -10352,11 +10376,16 @@ void WebPageProxy::preferencesDidChange()
     protect(websiteDataStore())->propagateSettingUpdates();
 }
 
-void WebPageProxy::didCreateSubframe(FrameIdentifier parentID, FrameIdentifier newFrameID, String&& frameName, SandboxFlags sandboxFlags, ReferrerPolicy referrerPolicy, ScrollbarMode scrollingMode)
+void WebPageProxy::didCreateSubframe(IPC::Connection& connection, FrameIdentifier parentID, FrameIdentifier newFrameID, String&& frameName, SandboxFlags sandboxFlags, ReferrerPolicy referrerPolicy, ScrollbarMode scrollingMode)
 {
     RefPtr parent = WebFrameProxy::webFrame(parentID);
-    if (!parent)
+    if (!parent || !parent->page())
         return;
+    MESSAGE_CHECK_BASE(parent->page() == this, connection);
+
+    if (!parent->process().hasConnection(connection))
+        return;
+
     parent->didCreateSubframe(newFrameID, WTF::move(frameName), sandboxFlags, referrerPolicy, scrollingMode);
 }
 
@@ -10754,8 +10783,19 @@ void WebPageProxy::updateSandboxFlags(IPC::Connection& connection, WebCore::Fram
 
 void WebPageProxy::updateOpener(IPC::Connection& connection, WebCore::FrameIdentifier frameID, std::optional<WebCore::FrameIdentifier> newOpener)
 {
-    if (RefPtr frame = WebFrameProxy::webFrame(frameID))
-        frame->updateOpener(newOpener);
+    RefPtr frame = WebFrameProxy::webFrame(frameID);
+    if (!frame || !frame->page())
+        return;
+    MESSAGE_CHECK_BASE(frame->page() == this, connection);
+
+    // The sender depends on how the opener is being updated:
+    // 1. window.open() with a target frame name: the process hosting the new opener.
+    // 2. window.opener = null: the target frame's process.
+    RefPtr frameThatUpdatedOpener = newOpener ? WebFrameProxy::webFrame(newOpener) : frame.get();
+    if (!frameThatUpdatedOpener || !frameThatUpdatedOpener->process().hasConnection(connection))
+        return;
+
+    frame->updateOpener(newOpener);
     forEachWebContentProcess([&](auto& webProcess, auto pageID) {
         if (webProcess.hasConnection(connection))
             return;
@@ -17104,6 +17144,14 @@ void WebPageProxy::transcodeChosenFiles(IPC::Connection& connection, Vector<Stri
 
     MESSAGE_CHECK_COMPLETION(process, !destinationExtension.contains('/') && destinationExtension != ".."_s, completionHandler({ }));
 
+    for (auto& path : transcodingPaths) {
+        if (path.isNull())
+            continue;
+        String resolvedPath = path.isEmpty() ? path : String { FileSystem::realPath(path.impl()) };
+        MESSAGE_CHECK_COMPLETION(process, !resolvedPath.isEmpty() && process->hasGrantedSandboxExtensionForFile(URL::fileURLWithFileSystemPath(resolvedPath)), completionHandler({ }));
+        path = WTF::move(resolvedPath);
+    }
+
     transcodeImagesInBackgroundQueue(WTF::move(transcodingPaths), WTF::move(destinationUTI), WTF::move(destinationExtension), [this, protectedThis = Ref { *this }, process = WTF::move(process), completionHandler = WTF::move(completionHandler)](auto&& replacementPaths) mutable {
         const Vector transcodedPaths = [&] {
             Vector<String> transcodedPaths;
@@ -18102,8 +18150,12 @@ void WebPageProxy::clearStateForTerminatedProcess(WebProcessProxy& process)
 void WebPageProxy::removeTextAnimationsForProcess(const WebProcessProxy& process)
 {
     auto& processForTextAnimationID = internals().processForTextAnimationID;
+    auto& textIndicatorForAnimationID = internals().textIndicatorForAnimationID;
     processForTextAnimationID.removeIf([&](auto& entry) {
-        return !entry.value || entry.value.get() == &process;
+        if (entry.value && entry.value.get() != &process)
+            return false;
+        textIndicatorForAnimationID.remove(entry.key);
+        return true;
     });
     internals().unanimatedRangeIDForTextAnimationID.removeIf([&](auto& entry) {
         return !processForTextAnimationID.contains(entry.key);
@@ -18574,6 +18626,10 @@ void WebPageProxy::resetState(ResetStateReason resetStateReason)
     completionHandlers.clear();
     internals().processForTextAnimationID.clear();
     internals().unanimatedRangeIDForTextAnimationID.clear();
+    internals().textIndicatorForAnimationID.clear();
+#if ENABLE(WRITING_TOOLS_TEXT_EFFECTS)
+    internals().decorationIndicatorForAnimationID.clear();
+#endif
 #endif
 
     m_nowPlayingMetadataObservers.clear();
@@ -23337,9 +23393,9 @@ void WebPageProxy::loadServiceWorker(const URL& url, bool usingModules, Completi
 
     UTF8CString html;
     if (usingModules)
-        html = makeUTF8CString(makeString("<script>navigator.serviceWorker.register('"_s, protect(url.string()), "', { type: 'module' });</script>"_s));
+        html = makeUTF8CString("<script>navigator.serviceWorker.register('"_s, protect(url.string()), "', { type: 'module' });</script>"_s);
     else
-        html = makeUTF8CString(makeString("<script>navigator.serviceWorker.register('"_s, protect(url.string()), "');</script>"_s));
+        html = makeUTF8CString("<script>navigator.serviceWorker.register('"_s, protect(url.string()), "');</script>"_s);
 
     loadData(SharedBuffer::create(byteCast<uint8_t>(html.span())), "text/html"_s, "UTF-8"_s, url.protocolHostAndPort());
 }

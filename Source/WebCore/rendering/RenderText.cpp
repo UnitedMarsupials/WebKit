@@ -64,7 +64,6 @@
 #include "TextTransform.h"
 #include "TextUtil.h"
 #include "VisiblePosition.h"
-#include "WidthIterator.h"
 #include <wtf/BitSet.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SortedArrayMap.h>
@@ -1246,32 +1245,8 @@ void RenderText::setRenderedText(const String& newText)
     if (!style->textTransform().isNone())
         m_text = applyTextTransform(style, m_text, previousCharacter());
 
-    // At rendering time, if certain fonts are used, these characters get swapped out with higher-quality PUA characters.
-    // See RenderBlock::updateSecurityDiscCharacters().
-    switch (style->textSecurity()) {
-    case TextSecurity::None:
-        break;
-#if !PLATFORM(IOS_FAMILY)
-    // We use the same characters here as for list markers.
-    // See listMarkerTextContent() in RenderListItem.cpp.
-    case TextSecurity::Circle:
-        secureText(whiteBullet);
-        break;
-    case TextSecurity::Disc:
-        secureText(bullet);
-        break;
-    case TextSecurity::Square:
-        secureText(blackSquare);
-        break;
-#else
-    // FIXME: Why this quirk on iOS?
-    case TextSecurity::Circle:
-    case TextSecurity::Disc:
-    case TextSecurity::Square:
-        secureText(blackCircle);
-        break;
-#endif
-    }
+    if (auto maskingCharacter = Layout::TextUtil::maskingCharacter(style->textSecurity()))
+        secureText(*maskingCharacter);
 
     m_containsOnlyASCII = text().containsOnlyASCII();
     m_fontCodePath = std::to_underlying(computeFontCodePath(text(), m_containsOnlyASCII));

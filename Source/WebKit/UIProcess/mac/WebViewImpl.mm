@@ -3695,7 +3695,7 @@ bool WebViewImpl::validateUserInterfaceItem(id<NSValidatedUserInterfaceItem> ite
     if (action == @selector(centerSelectionInVisibleArea:))
         return m_page->editorState().selectionType == WebCore::SelectionType::Range || (m_page->editorState().isContentEditable && m_page->editorState().selectionType == WebCore::SelectionType::Caret);
 
-#if ENABLE(WRITING_TOOLS) && HAVE(NSRESPONDER_WRITING_TOOLS_SUPPORT)
+#if ENABLE(WRITING_TOOLS)
     if (action == @selector(showWritingTools:))
         return m_page->shouldEnableWritingToolsRequestedTool(convertToWebRequestedTool((WTRequestedTool)[item tag]));
 #endif
@@ -6714,11 +6714,8 @@ bool WebViewImpl::shouldSendSelectionUpdatesForWritingToolsAffordance() const
         return false;
 
 #if HAVE(APPKIT_SIRI_AFFORDANCE)
-    if (!PAL::isWritingToolsUIFrameworkAvailable())
-        return false;
-
     // FIXME: We shouldn't need to consult `isEnhancedSiriAvailable` once rdar://189956835 is fixed.
-    return [PAL::getWTWritingToolsViewControllerClassSingleton() isEnhancedSiriAvailable];
+    return NSWritingToolsCoordinator.isEnhancedSiriAvailable;
 #else
     return false;
 #endif
@@ -8186,11 +8183,19 @@ void WebViewImpl::handleContextMenuTranslation(const WebCore::TranslationContext
 
 bool WebViewImpl::canHandleContextMenuWritingTools() const
 {
-    if (!PAL::isWritingToolsUIFrameworkAvailable() || ![PAL::getWTWritingToolsViewControllerClassSingleton() isAvailable] || m_page->writingToolsBehavior() == WebCore::WritingTools::Behavior::None)
+#if HAVE(NSWRITINGTOOLSCOORDINATOR)
+    if (!NSWritingToolsCoordinator.isWritingToolsAvailable)
+        return false;
+#else
+    if (!PAL::isWritingToolsUIFrameworkAvailable() || ![PAL::getWTWritingToolsViewControllerClassSingleton() isAvailable])
+        return false;
+#endif
+
+    if (m_page->writingToolsBehavior() == WebCore::WritingTools::Behavior::None)
         return false;
 
 #if HAVE(APPKIT_SIRI_AFFORDANCE)
-    if ([PAL::getWTWritingToolsViewControllerClassSingleton() isEnhancedSiriAvailable])
+    if (NSWritingToolsCoordinator.isEnhancedSiriAvailable)
         return false;
 #endif
 

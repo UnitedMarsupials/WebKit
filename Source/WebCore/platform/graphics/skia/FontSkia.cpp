@@ -31,6 +31,7 @@
 #include "NotImplemented.h"
 #include "PathSkia.h"
 #include "SkiaHarfBuzzFont.h"
+#include <algorithm>
 #include <skia/core/SkFont.h>
 #include <skia/core/SkFontMetrics.h>
 #include <wtf/StdLibExtras.h>
@@ -168,7 +169,6 @@ RefPtr<Font> Font::platformCreateScaledFont(const FontDescription&, float scaleF
         m_platformData.syntheticOblique(),
         m_platformData.orientation(),
         m_platformData.widthVariant(),
-        m_platformData.textRenderingMode(),
         Vector<hb_feature_t> { m_platformData.features() },
         m_platformData.metricsOverrides(),
         m_platformData.customPlatformData()),
@@ -182,7 +182,6 @@ RefPtr<Font> Font::platformCreateHalfWidthFont() const
         m_platformData.syntheticOblique(),
         m_platformData.orientation(),
         FontWidthVariant::HalfWidth,
-        m_platformData.textRenderingMode(),
         Vector<hb_feature_t> { m_platformData.features() },
         m_platformData.metricsOverrides(),
         m_platformData.customPlatformData()),
@@ -240,19 +239,22 @@ sk_sp<SkTextBlob> FontBase::buildTextBlob(std::span<const GlyphBufferGlyph> glyp
     const auto& font = m_platformData.skFont();
     auto edging = allowsAntialiasing() ? edgingForFontSmoothingMode(font, smoothingMode) : SkFont::Edging::kAlias;
     bool isVertical = m_platformData.orientation() == FontOrientation::Vertical;
+    bool needsYPositions = isVertical || std::ranges::any_of(advances, [](auto& advance) {
+        return !!advance.height();
+    });
 
     SkTextBlobBuilder builder;
     const auto& buffer = [&]() {
         if (font.getEdging() == edging)
-            return isVertical ? builder.allocRunPos(font, glyphs.size()) : builder.allocRunPosH(font, glyphs.size(), 0);
+            return needsYPositions ? builder.allocRunPos(font, glyphs.size()) : builder.allocRunPosH(font, glyphs.size(), 0);
 
         SkFont copiedFont = font;
         copiedFont.setEdging(edging);
-        return isVertical ? builder.allocRunPos(copiedFont, glyphs.size()) : builder.allocRunPosH(copiedFont, glyphs.size(), 0);
+        return needsYPositions ? builder.allocRunPos(copiedFont, glyphs.size()) : builder.allocRunPosH(copiedFont, glyphs.size(), 0);
     }();
 
     auto bufferGlyphs = unsafeMakeSpan<SkGlyphID>(buffer.glyphs, glyphs.size());
-    auto bufferPositions = unsafeMakeSpan<SkScalar>(buffer.pos, glyphs.size() * (isVertical ? 2 : 1));
+    auto bufferPositions = unsafeMakeSpan<SkScalar>(buffer.pos, glyphs.size() * (needsYPositions ? 2 : 1));
 
     FloatSize glyphPosition;
     for (size_t i = 0; i < glyphs.size(); ++i) {
@@ -263,7 +265,11 @@ sk_sp<SkTextBlob> FontBase::buildTextBlob(std::span<const GlyphBufferGlyph> glyp
             bufferPositions[2 * i] = glyphPosition.height();
             bufferPositions[2 * i + 1] = glyphPosition.width();
         } else {
-            bufferPositions[i] = glyphPosition.width();
+            if (needsYPositions) {
+                bufferPositions[2 * i] = glyphPosition.width();
+                bufferPositions[2 * i + 1] = glyphPosition.height();
+            } else
+                bufferPositions[i] = glyphPosition.width();
             glyphPosition += advances[i];
         }
     }
@@ -282,7 +288,7 @@ void FontBase::drawGlyphs(GraphicsContext& graphicsContext, std::span<const Glyp
     if (!blob)
         return;
 
-    static_cast<GraphicsContextSkia*>(&graphicsContext)->drawSkiaText(blob, SkFloatToScalar(position.x()), SkFloatToScalar(position.y()),
+    downcast<GraphicsContextSkia>(graphicsContext).drawSkiaText(blob, SkFloatToScalar(position.x()), SkFloatToScalar(position.y()),
         enableAntialiasing(smoothingMode), platformData().orientation() == FontOrientation::Vertical);
 }
 
