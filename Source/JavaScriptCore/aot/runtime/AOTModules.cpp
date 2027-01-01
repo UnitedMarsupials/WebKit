@@ -12259,7 +12259,7 @@ auto ModuleRecord::resolveOwnExport(JSGlobalObject* globalObject, const Identifi
         return absent;
     auto follow = [&](AbstractModuleRecord* record, const Identifier& name) {
         auto* compiled = dynamicDowncast<ModuleRecord>(record);
-        statement = { record, name, compiled && compiled->resolvesPerReexporter() ? this : nullptr, entry->isFromStarExport };
+        statement = { record, name, compiled && compiled->resolvesPerReexporter() ? this : nullptr, !!entry->isFromStarExport };
         return Resolution::notFound();
     };
     auto mockOfModule = keepsToModule() ? Modules::MockMode::Bypass : Modules::MockMode::Use;

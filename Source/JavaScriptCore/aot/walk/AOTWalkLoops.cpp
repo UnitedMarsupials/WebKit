@@ -3452,7 +3452,8 @@ bool Walker::runTrialVisits(BlockID inputHead, std::span<const Reference> enteri
         if (m_state.holdsFreshObjects())
             m_state.clear();
         WalkState stateAtReentry = m_state;
-        for (ValueID value : *findValuesOfLoopReadBehindIt(inputHead))
+        auto valuesReadBehindLoop = findValuesOfLoopReadBehindIt(inputHead);
+        for (ValueID value : *valuesReadBehindLoop)
             m_frames[frameIndex].addDuplicatedValue(value);
         noteValuesThatHandlersOutsideLoopRead(inputHead);
         bool isLeftAtSideExits = m_loopSummaries[place].hasSideExits;

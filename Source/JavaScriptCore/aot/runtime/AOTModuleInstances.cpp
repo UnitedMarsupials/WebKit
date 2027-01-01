@@ -875,7 +875,7 @@ auto Modules::findMockForField(ModuleID module, unsigned index, Environment* ins
         if (passed.size() > m_table.size()) [[unlikely]]
             break;
         if (ModuleNamespace* word = link ? mockWord(*link, instance) : nullptr) {
-            found = { word, reexported->importName, m_table.exports(module)[index].isFromStarExport };
+            found = { word, reexported->importName, !!m_table.exports(module)[index].isFromStarExport };
             break;
         }
         std::optional<unsigned> next = hasNoLinks || link->hasLink ? m_table.findExport(named, identifier(reexported->importName).impl()) : std::nullopt;
@@ -1037,7 +1037,7 @@ auto Modules::resolveVariable(ModuleID module, unsigned index, Environment* inst
         passed.append({ instance, index });
         resolved.isFollowed = true;
         if (ModuleNamespace* word = mockWord(*link, instance)) {
-            resolved = { true, word, reexported->importName, m_table.exports(module)[index].isFromStarExport };
+            resolved = { true, word, reexported->importName, !!m_table.exports(module)[index].isFromStarExport };
             break;
         }
         std::optional<unsigned> next = m_table.findExport(link->targetModule(), identifier(reexported->importName).impl());
